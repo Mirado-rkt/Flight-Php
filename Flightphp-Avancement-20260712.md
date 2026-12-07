@@ -23,7 +23,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
+| 1 | Organisation du binôme | Terminé | 15:36 |
 | 2 | Environnement installé | À faire | … |
 | 3 | Premier « Hello » avec Flight | À faire | … |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
@@ -37,14 +37,14 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** Sur une seul et unique machine
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Aucune
 
 ---
 
