@@ -140,6 +140,7 @@ Flight::group('/api', function() {
 
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
+require __DIR__ . '/../app/routes/web.php';
 Flight::start();
 /*
  .----..---.  .--.  .----.  .---.     .---. .-. .-.  .--.  .---.    .----. .-. .-..----. .----..-.  .-.
