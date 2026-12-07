@@ -25,7 +25,7 @@
 |---|---|---|---|
 | 1 | Organisation du binôme | Terminé | 15:36 |
 | 2 | Environnement installé | Terminé | 15:44 |
-| 3 | Premier « Hello » avec Flight | À faire | 16:13 |
+| 3 | Premier « Hello » avec Flight | Terminé | 16:13 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
