@@ -10,6 +10,60 @@ class MemberModel extends BaseModel
     protected array $fillable = ['user_id', 'first_name', 'last_name', 'email', 'phone', 'address', 'registered_on', 'is_active'];
     protected bool $usesSoftDeletes = true;
 
+    /** Trouve ou crée la fiche adhérent associée au compte connecté. */
+    public function ensureForUser(array $user): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT * FROM members WHERE user_id = :user_id AND deleted_at IS NULL LIMIT 1'
+        );
+        $statement->execute(['user_id' => (int) $user['id']]);
+        $member = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($member !== false) {
+            if ((int) $member['is_active'] !== 1) {
+                throw new \RuntimeException('La fiche adhérent associée à ce compte est inactive.');
+            }
+            return $member;
+        }
+
+        $statement = $this->db->prepare(
+            'SELECT * FROM members WHERE email = :email COLLATE NOCASE AND deleted_at IS NULL LIMIT 1'
+        );
+        $statement->execute(['email' => $user['email']]);
+        $member = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($member !== false) {
+            if ($member['user_id'] !== null && (int) $member['user_id'] !== (int) $user['id']) {
+                throw new \RuntimeException('Cette fiche adhérent est liée à un autre compte.');
+            }
+            if ((int) $member['is_active'] !== 1) {
+                throw new \RuntimeException('La fiche adhérent associée à ce compte est inactive.');
+            }
+            $link = $this->db->prepare('UPDATE members SET user_id = :user_id WHERE id = :id AND user_id IS NULL');
+            $link->execute(['user_id' => (int) $user['id'], 'id' => (int) $member['id']]);
+            $member['user_id'] = (int) $user['id'];
+            return $member;
+        }
+
+        $existingEmail = $this->db->prepare(
+            'SELECT id FROM members WHERE email = :email COLLATE NOCASE LIMIT 1'
+        );
+        $existingEmail->execute(['email' => $user['email']]);
+        $memberEmail = $existingEmail->fetchColumn() === false ? $user['email'] : null;
+
+        $parts = preg_split('/\s+/', trim((string) $user['full_name']), 2);
+        $firstName = $parts[0] ?? 'Adhérent';
+        $lastName = $parts[1] ?? $firstName;
+        $memberId = $this->create([
+            'user_id' => (int) $user['id'],
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $memberEmail,
+            'registered_on' => date('Y-m-d'),
+            'is_active' => 1,
+        ]);
+
+        return $this->findById($memberId);
+    }
+
     /** Recherche par nom, prénom, adresse e-mail ou téléphone. */
     public function search(string $term = '', int $limit = 10, int $offset = 0): array
     {

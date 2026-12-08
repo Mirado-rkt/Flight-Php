@@ -10,6 +10,15 @@ use Flight;
 
 class UserController
 {
+    public function index(): void
+    {
+        Flight::render('users/index', [
+            'users' => (new UserModel(Flight::db()))->allForManagement(),
+            'csrf' => CsrfService::token(),
+            'success' => Flash::pull('success'),
+        ]);
+    }
+
     public function edit(string $id): void
     {
         $user = (new UserModel(Flight::db()))->findById((int) $id);
@@ -80,6 +89,6 @@ class UserController
         }
 
         Flash::set('success', 'Le compte utilisateur a été désactivé.');
-        Flight::redirect('/utilisateurs/' . $id . '/modifier');
+        Flight::redirect('/utilisateurs');
     }
 }

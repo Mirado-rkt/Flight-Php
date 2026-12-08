@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\AuthController;
+use app\controllers\BorrowingController;
 use app\controllers\BookController;
 use app\controllers\CategoryController;
 use app\controllers\LoanController;
@@ -9,6 +10,7 @@ use app\controllers\UserController;
 use app\services\AuthMiddleware;
 
 $auth = new AuthController();
+$borrowing = new BorrowingController();
 $books = new BookController();
 $categories = new CategoryController();
 $loans = new LoanController();
@@ -26,6 +28,12 @@ Flight::route('GET /connexion', [$auth, 'showLogin']);
 Flight::route('POST /connexion', [$auth, 'login']);
 Flight::route('POST /connexion-rapide', [$auth, 'quickLogin']);
 Flight::route('POST /deconnexion', [$auth, 'logout']);
+Flight::route('GET /mon-espace', function () use ($borrowing) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->index(); }
+});
+Flight::route('POST /mon-espace/emprunts/@id:[0-9]+/retourner', function ($id) use ($borrowing) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->returnLoan($id); }
+});
 
 // Catalogue : lecture pour tout compte connecté, gestion réservée au personnel.
 Flight::route('GET /books', function () use ($books, $allRoles) {
@@ -42,6 +50,9 @@ Flight::route('GET /livres/@id:[0-9]+/modifier', function ($id) use ($books, $st
 });
 Flight::route('POST /livres/@id:[0-9]+', function ($id) use ($books, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $books->update($id); }
+});
+Flight::route('POST /livres/@id:[0-9]+/emprunter', function ($id) use ($borrowing) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->borrow($id); }
 });
 Flight::route('POST /livres/@id:[0-9]+/supprimer', function ($id) use ($books, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $books->delete($id); }
@@ -71,6 +82,9 @@ Flight::route('POST /emprunts/@id:[0-9]+/supprimer', function ($id) use ($loans,
 });
 
 // Gestion des comptes réservée à l'administrateur.
+Flight::route('GET /utilisateurs', function () use ($users, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $users->index(); }
+});
 Flight::route('GET /utilisateurs/@id:[0-9]+/modifier', function ($id) use ($users, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $users->edit($id); }
 });

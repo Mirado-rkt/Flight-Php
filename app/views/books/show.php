@@ -6,6 +6,10 @@ $date = static function ($value) use ($e): string {
     return $value ? $e(date('d/m/Y', strtotime($value))) : '—';
 };
 $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+$canBorrow = ($_SESSION['user']['role'] ?? '') === 'utilisateur';
+$availableCopies = array_values(array_filter($book['copies'], static function (array $copy): bool {
+    return $copy['status'] === 'disponible';
+}));
 ?>
 <!doctype html>
 <html lang="fr">
@@ -29,6 +33,25 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
         </form>
     <?php endif; ?>
     <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php if (!empty($error)): ?><p role="alert"><?= $e($error) ?></p><?php endif; ?>
+
+    <?php if ($canBorrow): ?>
+        <p><a href="/mon-espace">Voir mes emprunts</a></p>
+        <?php if ($availableCopies !== []): ?>
+            <form method="post" action="/livres/<?= (int) $book['id'] ?>/emprunter">
+                <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+                <label for="copy_id">Choisir un exemplaire</label>
+                <select id="copy_id" name="copy_id" required>
+                    <?php foreach ($availableCopies as $copy): ?>
+                        <option value="<?= (int) $copy['id'] ?>"><?= $e($copy['inventory_code']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit">Emprunter ce livre</button>
+            </form>
+        <?php else: ?>
+            <p>Aucun exemplaire n’est disponible pour le moment.</p>
+        <?php endif; ?>
+    <?php endif; ?>
 
     <section class="card" aria-labelledby="book-info">
         <h2 id="book-info">Informations du livre</h2>

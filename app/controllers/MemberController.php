@@ -6,6 +6,7 @@ use app\models\MemberModel;
 use app\services\MemberDetailService;
 use app\services\MemberService;
 use app\services\Flash;
+use app\services\CsrfService;
 use Flight;
 
 class MemberController
@@ -19,7 +20,11 @@ class MemberController
             return;
         }
 
-        Flight::render('members/show', ['member' => $member, 'success' => Flash::pull('success')]);
+        Flight::render('members/show', [
+            'member' => $member,
+            'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
+        ]);
     }
     public function index(): void
     {

@@ -65,6 +65,15 @@ class UserModel extends BaseModel
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** Liste des comptes sans exposer les hachages de mots de passe. */
+    public function allForManagement(): array
+    {
+        return $this->db->query(
+            'SELECT id, full_name, email, role, is_active, created_at
+             FROM users ORDER BY full_name, id'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** Change le mot de passe après validation par l'appelant. */
     public function changePassword(int $id, string $newPassword): bool
     {

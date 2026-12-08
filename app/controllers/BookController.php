@@ -126,6 +126,7 @@ class BookController
         Flight::render('books/show', [
             'book' => $book,
             'success' => Flash::pull('success'),
+            'error' => Flash::pull('error'),
             'csrf' => CsrfService::token(),
         ]);
     }

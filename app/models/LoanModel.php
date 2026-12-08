@@ -32,7 +32,8 @@ class LoanModel extends BaseModel
     public function forMember(int $memberId): array
     {
         $statement = $this->db->prepare(
-            'SELECT l.*, u.full_name AS handled_by_name, COUNT(ll.id) AS copy_count
+            'SELECT l.*, u.full_name AS handled_by_name, COUNT(ll.id) AS copy_count,
+                    COALESCE(SUM(CASE WHEN ll.id IS NOT NULL AND ll.returned_at IS NULL THEN 1 ELSE 0 END), 0) AS outstanding_count
              FROM loans l
              JOIN users u ON u.id = l.handled_by_user_id
              LEFT JOIN loan_lines ll ON ll.loan_id = l.id

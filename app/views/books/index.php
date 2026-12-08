@@ -43,6 +43,8 @@ $pageUrl = static function (int $targetPage) use ($search): string {
             <a href="/categories/nouvelle">Créer une catégorie</a>
             <a href="/emprunts/nouveau">Créer un emprunt</a>
         <?php endif; ?>
+        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/utilisateurs">Utilisateurs</a><?php endif; ?>
+        <?php if (($_SESSION['user']['role'] ?? '') === 'utilisateur'): ?><a href="/mon-espace">Mes emprunts</a><?php endif; ?>
         <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
         <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
     </nav>
@@ -77,7 +79,13 @@ $pageUrl = static function (int $targetPage) use ($search): string {
                             <td><?= $escape($book['category_name']) ?></td>
                             <td><?= $escape($book['isbn'] ?: '—') ?></td>
                             <td><?= (int) $book['available_copies'] ?></td>
-                            <td><?php if ($canManage): ?><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a><?php else: ?>—<?php endif; ?></td>
+                            <td><?php if ($canManage): ?>
+                                <a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a>
+                                <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce livre ?')">
+                                    <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
+                                    <button type="submit">Supprimer</button>
+                                </form>
+                            <?php else: ?>—<?php endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
