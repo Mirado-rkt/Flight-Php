@@ -1,0 +1,28 @@
+<?php
+
+namespace app\models;
+
+use PDO;
+
+class LoanLineModel extends BaseModel
+{
+    protected string $table = 'loan_lines';
+    protected array $fillable = ['loan_id', 'copy_id', 'returned_at', 'return_condition'];
+
+    /** Détail des exemplaires d'un emprunt, avec titre et code d'inventaire. */
+    public function forLoan(int $loanId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT ll.*, cp.inventory_code, cp.status AS copy_status,
+                    b.title, b.author
+             FROM loan_lines ll
+             JOIN copies cp ON cp.id = ll.copy_id
+             JOIN books b ON b.id = cp.book_id
+             WHERE ll.loan_id = :loan_id
+             ORDER BY b.title'
+        );
+        $statement->execute(['loan_id' => $loanId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
