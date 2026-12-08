@@ -11,17 +11,32 @@ class MemberModel extends BaseModel
     protected bool $usesSoftDeletes = true;
 
     /** Recherche par nom, prénom, adresse e-mail ou téléphone. */
-    public function search(string $term, int $limit = 100): array
+    public function search(string $term = '', int $limit = 10, int $offset = 0): array
     {
         $limit = max(1, min($limit, 500));
+        $offset = max(0, $offset);
         $statement = $this->db->prepare(
             'SELECT * FROM members
              WHERE deleted_at IS NULL
-               AND (first_name LIKE :term OR last_name LIKE :term OR email LIKE :term OR phone LIKE :term)
-             ORDER BY last_name, first_name LIMIT ' . $limit
+               AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)
+             ORDER BY last_name, first_name LIMIT ' . $limit . ' OFFSET ' . $offset
         );
-        $statement->execute(['term' => '%' . $term . '%']);
+        $like = '%' . $term . '%';
+        $statement->execute(['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countSearchResults(string $term = ''): int
+    {
+        $statement = $this->db->prepare(
+            'SELECT COUNT(*) FROM members
+             WHERE deleted_at IS NULL
+               AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)'
+        );
+        $like = '%' . $term . '%';
+        $statement->execute(['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like]);
+
+        return (int) $statement->fetchColumn();
     }
 }
