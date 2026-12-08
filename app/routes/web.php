@@ -3,11 +3,13 @@
 use app\controllers\AuthController;
 use app\controllers\BookController;
 use app\controllers\MemberController;
+use app\controllers\LoanController;
 use app\services\AuthMiddleware;
 
 $auth = new AuthController();
 $books = new BookController();
 $members = new MemberController();
+$loans = new LoanController();
 $staffRoles = ['gestionnaire', 'administrateur'];
 
 Flight::route('GET /inscription', [$auth, 'showRegister']);
@@ -38,6 +40,11 @@ Flight::route('GET /members', function () use ($members, $staffRoles) {
 Flight::route('GET /adherents/@id:[0-9]+', function ($id) use ($members, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) {
         $members->show($id);
+    }
+});
+Flight::route('GET /emprunts/@id:[0-9]+', function ($id) use ($loans, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) {
+        $loans->show($id);
     }
 });
 

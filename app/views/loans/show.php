@@ -2,7 +2,7 @@
 $e = static function ($value): string {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
-$date = static function ($value): string {
+$date = static function ($value) use ($e): string {
     return $value ? $e(date('d/m/Y', strtotime($value))) : '—';
 };
 $isOverdue = $loan['status'] === 'ouvert' && $loan['due_at'] < date('Y-m-d');
