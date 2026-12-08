@@ -77,14 +77,21 @@ dans le controller on envoie notre message hello
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| consulter le cataloque | oui |  oui|  oui| oui |
+| modifier son profil | non |  oui|  oui| oui |
+| gerer les adherents | non |  oui|  oui| non |
+| enregistrer les pret et retour  | non |  oui|  oui| non |
+| gerer les livres et categorie | non |  non|  oui| non |
+| supprimer | non |  non|  oui| non |
+| Tableau de bord | non |  non|  oui| non |
+| gerer les compte + roles | non |  non|  non| oui |
 
 **Pistes de recherche traitées :**
 
