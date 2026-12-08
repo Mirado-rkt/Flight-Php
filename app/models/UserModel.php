@@ -11,10 +11,16 @@ class UserModel extends BaseModel
     protected array $fillable = ['full_name', 'email', 'password_hash', 'role', 'is_active'];
 
     /** Recherche d'un compte par e-mail, sans distinction de casse. */
-    public function findByEmail(string $email): ?array
+    public function findByEmail(string $email, ?int $exceptId = null): ?array
     {
-        $statement = $this->db->prepare('SELECT * FROM users WHERE email = :email COLLATE NOCASE LIMIT 1');
-        $statement->execute(['email' => trim($email)]);
+        $sql = 'SELECT * FROM users WHERE email = :email COLLATE NOCASE';
+        $parameters = ['email' => trim($email)];
+        if ($exceptId !== null) {
+            $sql .= ' AND id != :except_id';
+            $parameters['except_id'] = $exceptId;
+        }
+        $statement = $this->db->prepare($sql . ' LIMIT 1');
+        $statement->execute($parameters);
         $user = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $user === false ? null : $user;
