@@ -61,7 +61,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th scope="col">Titre</th><th scope="col">Auteur</th><th scope="col">Catégorie</th><th scope="col">ISBN</th><th scope="col">Disponibles</th></tr>
+                    <tr><th scope="col">Titre</th><th scope="col">Auteur</th><th scope="col">Catégorie</th><th scope="col">ISBN</th><th scope="col">Disponibles</th><th scope="col">Actions</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($items as $book): ?>
@@ -71,6 +71,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
                             <td><?= $escape($book['category_name']) ?></td>
                             <td><?= $escape($book['isbn'] ?: '—') ?></td>
                             <td><?= (int) $book['available_copies'] ?></td>
+                            <td><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

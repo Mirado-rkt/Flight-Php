@@ -45,6 +45,54 @@ class BookController
         ]);
     }
 
+    public function edit(string $id): void
+    {
+        $db = Flight::db();
+        $book = (new BookModel($db))->findById((int) $id);
+        if ($book === null) {
+            Flight::response()->status(404);
+            Flight::render('errors/404', ['message' => 'Le livre demandé est introuvable.']);
+            return;
+        }
+
+        Flight::render('books/edit', [
+            'book' => $book,
+            'categories' => (new CategoryModel($db))->allActive(),
+            'data' => $book,
+            'errors' => [],
+            'success' => Flash::pull('success'),
+        ]);
+    }
+
+    public function update(string $id): void
+    {
+        $id = (int) $id;
+        $db = Flight::db();
+        $books = new BookModel($db);
+        $book = $books->findById($id);
+        if ($book === null) {
+            Flight::response()->status(404);
+            Flight::render('errors/404', ['message' => 'Le livre demandé est introuvable.']);
+            return;
+        }
+
+        $result = (new BookService($books, 10, new CategoryModel($db)))->update($id, $_POST);
+        if ($result['errors'] === []) {
+            Flash::set('success', 'Les modifications du livre ont été enregistrées.');
+            Flight::redirect('/livres/' . $id . '/modifier');
+            return;
+        }
+
+        Flight::response()->status(422);
+        Flight::render('books/edit', [
+            'book' => $book,
+            'categories' => (new CategoryModel($db))->allActive(),
+            'data' => $result['data'],
+            'errors' => $result['errors'],
+            'success' => null,
+        ]);
+    }
+
     public function show(string $id): void
     {
         $book = (new BookDetailService(new BookModel(Flight::db())))->get((int)$id);
@@ -54,7 +102,7 @@ class BookController
             return;
         }
 
-        Flight::render('books/show', ['book' => $book]);
+        Flight::render('books/show', ['book' => $book, 'success' => Flash::pull('success')]);
     }
     public function index(): void
     {

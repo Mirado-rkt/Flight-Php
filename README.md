@@ -47,6 +47,8 @@ After that, open `http://localhost:8000` in your browser.
 
 Depuis le catalogue, les formulaires permettent de créer un livre (`/livres/nouveau`), une catégorie (`/categories/nouvelle`) ou un emprunt (`/emprunts/nouveau`). Les champs sont validés côté serveur avant l'enregistrement. Un emprunt utilise un adhérent actif, un agent existant (gestionnaire ou administrateur) et des exemplaires disponibles. La création de comptes utilisateur n'est pas encore proposée.
 
+Les livres existants peuvent être modifiés depuis leur fiche ou le catalogue (`/livres/{id}/modifier`). Un compte existant peut être modifié via `/utilisateurs/{id}/modifier`; le mot de passe n'est changé que si un nouveau mot de passe est saisi et confirmé.
+
 __Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
 
 ### Docker Setup

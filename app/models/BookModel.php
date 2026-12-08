@@ -93,10 +93,16 @@ class BookModel extends BaseModel
     }
 
     /** Recherche un livre par ISBN exact (insensible à la casse). */
-    public function findByIsbn(string $isbn): ?array
+    public function findByIsbn(string $isbn, ?int $exceptId = null): ?array
     {
-        $statement = $this->db->prepare('SELECT * FROM books WHERE isbn = :isbn COLLATE NOCASE LIMIT 1');
-        $statement->execute(['isbn' => trim($isbn)]);
+        $sql = 'SELECT * FROM books WHERE isbn = :isbn COLLATE NOCASE';
+        $parameters = ['isbn' => trim($isbn)];
+        if ($exceptId !== null) {
+            $sql .= ' AND id != :except_id';
+            $parameters['except_id'] = $exceptId;
+        }
+        $statement = $this->db->prepare($sql . ' LIMIT 1');
+        $statement->execute($parameters);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $row === false ? null : $row;

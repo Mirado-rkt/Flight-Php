@@ -43,6 +43,21 @@ class BookService
      */
     public function create(array $input): array
     {
+        return $this->save($input, null);
+    }
+
+    /**
+     * Valide et modifie un livre.
+     *
+     * @return array{id: ?int, errors: array<string, string>, data: array<string, mixed>}
+     */
+    public function update(int $id, array $input): array
+    {
+        return $this->save($input, $id);
+    }
+
+    private function save(array $input, ?int $id): array
+    {
         $categoryId = filter_var($input['category_id'] ?? null, FILTER_VALIDATE_INT);
         $titleValue = $this->inputString($input, 'title');
         $authorValue = $this->inputString($input, 'author');
@@ -88,7 +103,10 @@ class BookService
             $compactIsbn = str_replace(['-', ' '], '', $isbn);
             if (!preg_match('/^(?:\d{9}[\dX]|\d{13})$/i', $compactIsbn)) {
                 $errors['isbn'] = 'L’ISBN doit contenir 10 ou 13 caractères valides.';
-            } elseif ($this->books->findByIsbn($isbn) !== null || $this->books->findByIsbn($compactIsbn) !== null) {
+            } elseif (
+                $this->books->findByIsbn($isbn, $id) !== null
+                || $this->books->findByIsbn($compactIsbn, $id) !== null
+            ) {
                 $errors['isbn'] = 'Un livre avec cet ISBN existe déjà.';
             } else {
                 $normalizedIsbn = $compactIsbn;
@@ -133,7 +151,11 @@ class BookService
             return ['id' => null, 'errors' => $errors, 'data' => $data];
         }
 
-        $id = $this->books->create($data);
+        if ($id === null) {
+            $id = $this->books->create($data);
+        } else {
+            $this->books->update($id, $data);
+        }
 
         return ['id' => $id, 'errors' => [], 'data' => $data];
     }
