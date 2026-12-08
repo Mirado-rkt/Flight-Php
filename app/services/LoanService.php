@@ -171,6 +171,49 @@ class LoanService
         return ['id' => $loanId, 'errors' => [], 'data' => $data];
     }
 
+    /** Supprime l'emprunt et libère les exemplaires qui n'avaient pas été rendus. */
+    public function delete(int $loanId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $loan = $this->loans->findById($loanId);
+            if ($loan === null) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $statement = $this->db->prepare(
+                'SELECT copy_id FROM loan_lines WHERE loan_id = :loan_id AND returned_at IS NULL'
+            );
+            $statement->execute(['loan_id' => $loanId]);
+            $activeCopyIds = array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
+
+            if ($activeCopyIds !== []) {
+                $placeholders = implode(', ', array_fill(0, count($activeCopyIds), '?'));
+                $release = $this->db->prepare(
+                    "UPDATE copies SET status = 'disponible' WHERE status = 'emprunte' AND id IN ({$placeholders})"
+                );
+                $release->execute($activeCopyIds);
+            }
+
+            // Effacement explicite pour rester correct même si SQLite n'a pas activé les FK.
+            $deleteLines = $this->db->prepare('DELETE FROM loan_lines WHERE loan_id = :loan_id');
+            $deleteLines->execute(['loan_id' => $loanId]);
+            $deleted = $this->loans->delete($loanId);
+            if (!$deleted) {
+                throw new \RuntimeException('La suppression de l’emprunt a échoué.');
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
     private function parseDate(string $value): ?DateTimeImmutable
     {
         if ($value === '') {

@@ -54,4 +54,17 @@ class UserController
             'success' => null,
         ]);
     }
+
+    public function delete(string $id): void
+    {
+        $id = (int) $id;
+        if (!(new UserService(new UserModel(Flight::db())))->delete($id)) {
+            Flight::response()->status(404);
+            Flight::render('errors/404', ['message' => 'L’utilisateur demandé est introuvable.']);
+            return;
+        }
+
+        Flash::set('success', 'Le compte utilisateur a été désactivé.');
+        Flight::redirect('/utilisateurs/' . $id . '/modifier');
+    }
 }

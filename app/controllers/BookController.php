@@ -93,6 +93,20 @@ class BookController
         ]);
     }
 
+    public function delete(string $id): void
+    {
+        $id = (int) $id;
+        $service = new BookService(new BookModel(Flight::db()));
+        if (!$service->delete($id)) {
+            Flight::response()->status(404);
+            Flight::render('errors/404', ['message' => 'Le livre demandé est introuvable.']);
+            return;
+        }
+
+        Flash::set('success', 'Le livre a été archivé.');
+        Flight::redirect('/books');
+    }
+
     public function show(string $id): void
     {
         $book = (new BookDetailService(new BookModel(Flight::db())))->get((int)$id);

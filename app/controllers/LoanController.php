@@ -56,6 +56,36 @@ class LoanController
         Flight::render('loans/create', $this->formData($result['data'], $result['errors'], null));
     }
 
+    public function delete(string $id): void
+    {
+        $id = (int) $id;
+        $db = Flight::db();
+        $loan = (new LoanModel($db))->findById($id);
+        if ($loan === null) {
+            Flight::response()->status(404);
+            Flight::render('errors/404', ['message' => 'L’emprunt demandé est introuvable.']);
+            return;
+        }
+
+        $deleted = (new LoanService(
+            $db,
+            new LoanModel($db),
+            new LoanLineModel($db),
+            new CopyModel($db),
+            new MemberModel($db),
+            new UserModel($db)
+        ))->delete($id);
+
+        if (!$deleted) {
+            Flight::response()->status(404);
+            Flight::render('errors/404', ['message' => 'L’emprunt demandé est introuvable.']);
+            return;
+        }
+
+        Flash::set('success', 'L’emprunt a été supprimé et ses exemplaires actifs sont à nouveau disponibles.');
+        Flight::redirect('/adherents/' . (int) $loan['member_id']);
+    }
+
     private function formData(array $data, array $errors, ?string $success): array
     {
         $db = Flight::db();

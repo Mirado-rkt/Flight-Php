@@ -82,6 +82,20 @@ class UserService
         return ['id' => $id, 'errors' => [], 'data' => $data];
     }
 
+    /** Désactive le compte en conservant les références de l'historique des prêts. */
+    public function delete(int $id): bool
+    {
+        $user = $this->users->findById($id);
+        if ($user === null) {
+            return false;
+        }
+        if ((int) $user['is_active'] === 0) {
+            return true;
+        }
+
+        return $this->users->update($id, ['is_active' => 0]);
+    }
+
     private function inputString(array $input, string $key): ?string
     {
         if (!array_key_exists($key, $input)) {
