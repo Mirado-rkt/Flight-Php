@@ -29,4 +29,49 @@ class BookModel extends BaseModel
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /** Fiche du livre avec sa catégorie, y compris si celle-ci a été archivée. */
+    public function findDetail(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT b.*, c.name AS category_name
+             FROM books b LEFT JOIN categories c ON c.id = b.category_id
+             WHERE b.id = :id AND b.deleted_at IS NULL LIMIT 1'
+        );
+        $statement->execute(['id' => $id]);
+        $book = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $book === false ? null : $book;
+    }
+
+    /** Historique des emprunts des exemplaires associés à ce titre. */
+    public function loanHistory(int $bookId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT l.id AS loan_id, l.borrowed_at, l.due_at, l.status AS loan_status,
+                    ll.returned_at, ll.return_condition, cp.inventory_code,
+                    m.first_name, m.last_name
+             FROM copies cp
+             JOIN loan_lines ll ON ll.copy_id = cp.id
+             JOIN loans l ON l.id = ll.loan_id
+             JOIN members m ON m.id = l.member_id
+             WHERE cp.book_id = :book_id
+             ORDER BY l.borrowed_at DESC, l.id DESC'
+        );
+        $statement->execute(['book_id' => $bookId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Exemplaires et disponibilité affichés dans la fiche du livre. */
+    public function copiesForDetail(int $bookId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT cp.*, CASE WHEN cp.status = \'disponible\' THEN 1 ELSE 0 END AS is_available
+             FROM copies cp WHERE cp.book_id = :book_id ORDER BY cp.inventory_code'
+        );
+        $statement->execute(['book_id' => $bookId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

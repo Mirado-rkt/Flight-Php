@@ -1,0 +1,60 @@
+<?php
+$e = static function ($value): string {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
+$date = static function ($value): string {
+    return $value ? $e(date('d/m/Y', strtotime($value))) : '—';
+};
+?>
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $e($book['title']) ?> — Livre</title>
+    <style>
+        body{font:16px/1.5 system-ui,sans-serif;color:#17212b;background:#f4f7f9;margin:0}main{max-width:1000px;margin:2rem auto;padding:0 1rem}a{color:#075985}.back{display:inline-block;margin-bottom:1rem}.card{background:#fff;border:1px solid #dbe3e8;border-radius:12px;padding:1.25rem;margin:1rem 0;overflow-x:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.label{color:#52616b;font-size:.9rem}.availability{font-size:1.15rem;font-weight:650}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #e5eaee}th{white-space:nowrap}.description{white-space:pre-wrap}
+    </style>
+</head>
+<body>
+<main>
+    <a class="back" href="/livres">← Retour à la liste des livres</a>
+    <h1><?= $e($book['title']) ?></h1>
+
+    <section class="card" aria-labelledby="book-info">
+        <h2 id="book-info">Informations du livre</h2>
+        <div class="grid">
+            <div><div class="label">Auteur</div><?= $e($book['author']) ?></div>
+            <div><div class="label">Catégorie</div><?= $book['category_name'] ? $e($book['category_name']) : '—' ?></div>
+            <div><div class="label">ISBN</div><?= $book['isbn'] ? $e($book['isbn']) : '—' ?></div>
+            <div><div class="label">Éditeur</div><?= $book['publisher'] ? $e($book['publisher']) : '—' ?></div>
+            <div><div class="label">Année de publication</div><?= $book['published_year'] ? (int) $book['published_year'] : '—' ?></div>
+            <div><div class="label">Disponibilité</div><span class="availability"><?= (int) $book['available_count'] ?> disponible(s) sur <?= (int) $book['copy_count'] ?></span></div>
+        </div>
+        <?php if ($book['description']): ?><h3>Description</h3><div class="description"><?= $e($book['description']) ?></div><?php endif; ?>
+    </section>
+
+    <section class="card" aria-labelledby="copies">
+        <h2 id="copies">Exemplaires (<?= (int) $book['copy_count'] ?>)</h2>
+        <?php if ($book['copies']): ?>
+            <table><thead><tr><th>Code inventaire</th><th>État</th></tr></thead><tbody>
+            <?php foreach ($book['copies'] as $copy): ?>
+                <tr><td><?= $e($copy['inventory_code']) ?></td><td><?= $e(ucfirst($copy['status'])) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+        <?php else: ?><p>Aucun exemplaire enregistré pour ce livre.</p><?php endif; ?>
+    </section>
+
+    <section class="card" aria-labelledby="history">
+        <h2 id="history">Historique des emprunts</h2>
+        <?php if ($book['loan_history']): ?>
+            <table><thead><tr><th>Prêt</th><th>Adhérent</th><th>Exemplaire</th><th>Emprunté le</th><th>À rendre le</th><th>Rendu le</th><th>État au retour</th></tr></thead><tbody>
+            <?php foreach ($book['loan_history'] as $loan): ?>
+                <tr><td>#<?= (int) $loan['loan_id'] ?></td><td><?= $e($loan['first_name'] . ' ' . $loan['last_name']) ?></td><td><?= $e($loan['inventory_code']) ?></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= $date($loan['returned_at']) ?></td><td><?= $loan['return_condition'] ? $e(ucfirst($loan['return_condition'])) : '—' ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+        <?php else: ?><p>Aucun emprunt enregistré pour ce livre.</p><?php endif; ?>
+    </section>
+</main>
+</body>
+</html>
