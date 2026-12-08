@@ -20,6 +20,8 @@ $date = static function ($value) use ($e): string {
 <main>
     <a class="back" href="/livres">← Retour à la liste des livres</a>
     <h1><?= $e($book['title']) ?></h1>
+    <p><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier ce livre</a></p>
+    <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
 
     <section class="card" aria-labelledby="book-info">
         <h2 id="book-info">Informations du livre</h2>
