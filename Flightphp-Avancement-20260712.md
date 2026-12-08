@@ -25,7 +25,7 @@
 |---|---|---|---|
 | 1 | Organisation du binôme | Terminé | 15:36 |
 | 2 | Environnement installé | Terminé | 15:44 |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 3 | Premier « Hello » avec Flight | Terminé | 16:13 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
@@ -61,14 +61,16 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Sur le navigateur on va appelle d'abord l'url `http://localhost:8000/hello` 
+puis dans le routeur on verifie a quelle fonction de quelle controller on fait appelle 
+dans le controller on envoie notre message hello
 
 ---
 
