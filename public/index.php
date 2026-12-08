@@ -90,7 +90,7 @@ $app->register('db', $pdoClass, [ $dsn ]);
  * The below are just examples you can use to understand how it works. Feel free to change it up.
  */
 Flight::route('GET /', function() {
-	echo '<h1>Welcome to the Flight Simple Example!</h1><h2>You are gonna do great things!</h2>';
+	Flight::redirect('/books');
 });
 
 Flight::route('GET /hello-world/@name', function($name) {
