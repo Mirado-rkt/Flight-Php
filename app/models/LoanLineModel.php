@@ -14,7 +14,7 @@ class LoanLineModel extends BaseModel
     {
         $statement = $this->db->prepare(
             'SELECT ll.*, cp.inventory_code, cp.status AS copy_status,
-                    b.title, b.author
+                    b.id AS book_id, b.title, b.author
              FROM loan_lines ll
              JOIN copies cp ON cp.id = ll.copy_id
              JOIN books b ON b.id = cp.book_id

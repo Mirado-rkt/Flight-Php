@@ -37,7 +37,7 @@ $date = static function ($value): string {
         <?php if ($member['active_loans']): ?>
             <table><thead><tr><th>Prêt</th><th>Emprunté le</th><th>À rendre le</th><th>Exemplaires</th><th>Agent</th><th>État</th></tr></thead><tbody>
             <?php foreach ($member['active_loans'] as $loan): ?>
-                <tr><td>#<?= (int) $loan['id'] ?></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= (int) $loan['copy_count'] ?></td><td><?= $e($loan['handled_by_name']) ?></td><td><?= strtotime($loan['due_at']) < strtotime(date('Y-m-d')) ? 'En retard' : 'En cours' ?></td></tr>
+                <tr><td><a href="/emprunts/<?= (int) $loan['id'] ?>">#<?= (int) $loan['id'] ?></a></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= (int) $loan['copy_count'] ?></td><td><?= $e($loan['handled_by_name']) ?></td><td><?= strtotime($loan['due_at']) < strtotime(date('Y-m-d')) ? 'En retard' : 'En cours' ?></td></tr>
             <?php endforeach; ?>
             </tbody></table>
         <?php else: ?><p>Aucun prêt en cours.</p><?php endif; ?>
@@ -48,7 +48,7 @@ $date = static function ($value): string {
         <?php if ($member['loans']): ?>
             <table><thead><tr><th>Prêt</th><th>Emprunté le</th><th>À rendre le</th><th>Exemplaires</th><th>Agent</th><th>Statut</th></tr></thead><tbody>
             <?php foreach ($member['loans'] as $loan): ?>
-                <tr><td>#<?= (int) $loan['id'] ?></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= (int) $loan['copy_count'] ?></td><td><?= $e($loan['handled_by_name']) ?></td><td><?= $e(ucfirst($loan['status'])) ?></td></tr>
+                <tr><td><a href="/emprunts/<?= (int) $loan['id'] ?>">#<?= (int) $loan['id'] ?></a></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= (int) $loan['copy_count'] ?></td><td><?= $e($loan['handled_by_name']) ?></td><td><?= $e(ucfirst($loan['status'])) ?></td></tr>
             <?php endforeach; ?>
             </tbody></table>
         <?php else: ?><p>Aucun prêt enregistré.</p><?php endif; ?>

@@ -39,6 +39,10 @@ $pageUrl = static function (int $targetPage) use ($search): string {
         <?php if (in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?><a href="/members">Adhérents</a><?php endif; ?>
         <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
         <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
+        <a href="/members">Adhérents</a>
+        <a href="/livres/nouveau">Créer un livre</a>
+        <a href="/categories/nouvelle">Créer une catégorie</a>
+        <a href="/emprunts/nouveau">Créer un emprunt</a>
     </nav>
 </header>
 <main>

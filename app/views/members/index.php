@@ -41,6 +41,9 @@ $pageUrl = static function (int $targetPage) use ($search): string {
         <a href="/members" aria-current="page">Adhérents</a>
         <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
         <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
+        <a href="/livres/nouveau">Créer un livre</a>
+        <a href="/categories/nouvelle">Créer une catégorie</a>
+        <a href="/emprunts/nouveau">Créer un emprunt</a>
     </nav>
 </header>
 <main>
