@@ -11,7 +11,7 @@ class BookController
 {
     public function show(string $id): void
     {
-        $book = (new BookDetailService(new BookModel(Flight::db())))->get((int) $id);
+        $book = (new BookDetailService(new BookModel(Flight::db())))->get((int)$id);
         if ($book === null) {
             Flight::response()->status(404);
             Flight::render('errors/404', ['message' => 'Le livre demandé est introuvable.']);
@@ -19,7 +19,7 @@ class BookController
         }
 
         Flight::render('books/show', ['book' => $book]);
-    
+    }
     public function index(): void
     {
         $request = Flight::request();
@@ -33,6 +33,5 @@ class BookController
         );
 
         Flight::render('books/index', $data);
-    }
     }
 }
