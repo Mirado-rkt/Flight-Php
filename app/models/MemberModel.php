@@ -43,6 +43,8 @@ class MemberModel extends BaseModel
         $statement->execute(['member_id' => $memberId]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function countSearchResults(string $term = ''): int
     {
         $statement = $this->db->prepare(
@@ -55,5 +57,15 @@ class MemberModel extends BaseModel
 
         return (int) $statement->fetchColumn();
     }
-}
+
+    /** Liste des adhérents actifs pour les formulaires de sélection. */
+    public function allActive(): array
+    {
+        return $this->db->query(
+            'SELECT id, first_name, last_name, email
+             FROM members
+             WHERE deleted_at IS NULL AND is_active = 1
+             ORDER BY last_name, first_name'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

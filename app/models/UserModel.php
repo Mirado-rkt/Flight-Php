@@ -48,6 +48,17 @@ class UserModel extends BaseModel
         return $user;
     }
 
+    /** Liste des agents actifs pouvant gérer un emprunt, triés par nom. */
+    public function allActive(): array
+    {
+        return $this->db->query(
+            'SELECT id, full_name, email, role
+             FROM users
+             WHERE is_active = 1 AND role IN (\'gestionnaire\', \'administrateur\')
+             ORDER BY CASE role WHEN \'gestionnaire\' THEN 0 WHEN \'administrateur\' THEN 1 ELSE 2 END, full_name'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** Change le mot de passe après validation par l'appelant. */
     public function changePassword(int $id, string $newPassword): bool
     {

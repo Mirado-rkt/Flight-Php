@@ -75,6 +75,8 @@ class BookModel extends BaseModel
         $statement->execute(['book_id' => $bookId]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function countInCatalogue(string $term = ''): int
     {
         $statement = $this->db->prepare(
@@ -89,5 +91,14 @@ class BookModel extends BaseModel
 
         return (int) $statement->fetchColumn();
     }
-}
+
+    /** Recherche un livre par ISBN exact (insensible à la casse). */
+    public function findByIsbn(string $isbn): ?array
+    {
+        $statement = $this->db->prepare('SELECT * FROM books WHERE isbn = :isbn COLLATE NOCASE LIMIT 1');
+        $statement->execute(['isbn' => trim($isbn)]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : $row;
+    }
 }

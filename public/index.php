@@ -81,6 +81,11 @@ $dsn = 'sqlite:' . $config['database']['file_path'];
 // Register Flight's PDO-backed database service.
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
 $app->register('db', $pdoClass, [ $dsn ]);
+$app->db()->exec('PRAGMA foreign_keys = ON');
+
+if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	session_start();
+}
 
 /*
  * A route is really just a URL, but saying route makes you sound cooler.

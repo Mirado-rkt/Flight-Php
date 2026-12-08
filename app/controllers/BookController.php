@@ -3,12 +3,48 @@
 namespace app\controllers;
 
 use app\models\BookModel;
+use app\models\CategoryModel;
 use app\services\BookDetailService;
 use app\services\BookService;
+use app\services\Flash;
 use Flight;
 
 class BookController
 {
+    public function create(): void
+    {
+        Flight::render('books/create', [
+            'categories' => (new CategoryModel(Flight::db()))->allActive(),
+            'data' => [],
+            'errors' => [],
+            'success' => Flash::pull('success'),
+        ]);
+    }
+
+    public function store(): void
+    {
+        $service = new BookService(
+            new BookModel(Flight::db()),
+            10,
+            new CategoryModel(Flight::db())
+        );
+        $result = $service->create($_POST);
+
+        if ($result['errors'] === []) {
+            Flash::set('success', 'Le livre a été créé avec succès.');
+            Flight::redirect('/livres/nouveau');
+            return;
+        }
+
+        Flight::response()->status(422);
+        Flight::render('books/create', [
+            'categories' => (new CategoryModel(Flight::db()))->allActive(),
+            'data' => $result['data'],
+            'errors' => $result['errors'],
+            'success' => null,
+        ]);
+    }
+
     public function show(string $id): void
     {
         $book = (new BookDetailService(new BookModel(Flight::db())))->get((int)$id);

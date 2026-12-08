@@ -37,6 +37,9 @@ $pageUrl = static function (int $targetPage) use ($search): string {
     <nav aria-label="Navigation principale">
         <a href="/books" aria-current="page">Livres</a>
         <a href="/members">Adhérents</a>
+        <a href="/livres/nouveau">Créer un livre</a>
+        <a href="/categories/nouvelle">Créer une catégorie</a>
+        <a href="/emprunts/nouveau">Créer un emprunt</a>
     </nav>
 </header>
 <main>

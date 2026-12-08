@@ -43,6 +43,10 @@ composer start
 
 After that, open `http://localhost:8000` in your browser.
 
+### Formulaires de la bibliothèque
+
+Depuis le catalogue, les formulaires permettent de créer un livre (`/livres/nouveau`), une catégorie (`/categories/nouvelle`) ou un emprunt (`/emprunts/nouveau`). Les champs sont validés côté serveur avant l'enregistrement. Un emprunt utilise un adhérent actif, un agent existant (gestionnaire ou administrateur) et des exemplaires disponibles. La création de comptes utilisateur n'est pas encore proposée.
+
 __Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
 
 ### Docker Setup
