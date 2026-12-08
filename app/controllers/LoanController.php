@@ -9,6 +9,7 @@ use app\models\CopyModel;
 use app\models\MemberModel;
 use app\models\UserModel;
 use app\services\Flash;
+use app\services\CsrfService;
 use app\services\LoanService;
 use Flight;
 
@@ -27,7 +28,11 @@ class LoanController
             return;
         }
 
-        Flight::render('loans/show', ['loan' => $loan]);
+        Flight::render('loans/show', [
+            'loan' => $loan,
+            'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
+        ]);
     }
     public function create(): void
     {
@@ -58,6 +63,12 @@ class LoanController
 
     public function delete(string $id): void
     {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
         $id = (int) $id;
         $db = Flight::db();
         $loan = (new LoanModel($db))->findById($id);

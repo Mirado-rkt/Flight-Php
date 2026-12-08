@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\UserModel;
 use app\services\Flash;
+use app\services\CsrfService;
 use app\services\UserService;
 use Flight;
 
@@ -24,6 +25,7 @@ class UserController
             'data' => $user,
             'errors' => [],
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
@@ -52,12 +54,25 @@ class UserController
             'data' => array_merge($user, $result['data']),
             'errors' => $result['errors'],
             'success' => null,
+            'csrf' => CsrfService::token(),
         ]);
     }
 
     public function delete(string $id): void
     {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
         $id = (int) $id;
+        if ((int) ($_SESSION['user']['id'] ?? 0) === $id) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
         if (!(new UserService(new UserModel(Flight::db())))->delete($id)) {
             Flight::response()->status(404);
             Flight::render('errors/404', ['message' => 'L’utilisateur demandé est introuvable.']);

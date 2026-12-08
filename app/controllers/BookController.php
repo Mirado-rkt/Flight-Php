@@ -6,6 +6,7 @@ use app\models\BookModel;
 use app\models\CategoryModel;
 use app\services\BookDetailService;
 use app\services\BookService;
+use app\services\CsrfService;
 use app\services\Flash;
 use Flight;
 
@@ -95,6 +96,12 @@ class BookController
 
     public function delete(string $id): void
     {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
         $id = (int) $id;
         $service = new BookService(new BookModel(Flight::db()));
         if (!$service->delete($id)) {
@@ -116,7 +123,11 @@ class BookController
             return;
         }
 
-        Flight::render('books/show', ['book' => $book, 'success' => Flash::pull('success')]);
+        Flight::render('books/show', [
+            'book' => $book,
+            'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
+        ]);
     }
     public function index(): void
     {
@@ -129,6 +140,7 @@ class BookController
             is_string($search) ? $search : '',
             $page !== false && $page !== null ? $page : 1
         );
+        $data['success'] = Flash::pull('success');
 
         Flight::render('books/index', $data);
     }

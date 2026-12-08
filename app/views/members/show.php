@@ -18,8 +18,9 @@ $date = static function ($value) use ($e): string {
 </head>
 <body>
 <main>
-    <a class="back" href="/adherents">← Retour à la liste des adhérents</a>
+    <a class="back" href="/members">← Retour à la liste des adhérents</a>
     <h1><?= $e($member['first_name'] . ' ' . $member['last_name']) ?></h1>
+    <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
 
     <section class="card" aria-labelledby="member-info">
         <h2 id="member-info">Informations de l’adhérent</h2>

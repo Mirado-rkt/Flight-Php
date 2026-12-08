@@ -5,6 +5,7 @@ $e = static function ($value): string {
 $date = static function ($value) use ($e): string {
     return $value ? $e(date('d/m/Y', strtotime($value))) : '—';
 };
+$canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true);
 ?>
 <!doctype html>
 <html lang="fr">
@@ -18,9 +19,15 @@ $date = static function ($value) use ($e): string {
 </head>
 <body>
 <main>
-    <a class="back" href="/livres">← Retour à la liste des livres</a>
+    <a class="back" href="/books">← Retour à la liste des livres</a>
     <h1><?= $e($book['title']) ?></h1>
-    <p><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier ce livre</a></p>
+    <?php if ($canManage): ?>
+        <p><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier ce livre</a></p>
+        <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce livre ?')">
+            <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+            <button type="submit">Supprimer le livre</button>
+        </form>
+    <?php endif; ?>
     <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
 
     <section class="card" aria-labelledby="book-info">

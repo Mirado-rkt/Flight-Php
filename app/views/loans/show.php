@@ -22,6 +22,7 @@ $isOverdue = $loan['status'] === 'ouvert' && $loan['due_at'] < date('Y-m-d');
     <a class="back" href="/adherents/<?= (int) $loan['member_id'] ?>">← Retour à la fiche de l’adhérent</a>
     <h1>Détail de l’emprunt #<?= (int) $loan['id'] ?></h1>
 
+    <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
     <section class="card" aria-labelledby="loan-info">
         <h2 id="loan-info">Informations de l’emprunt</h2>
         <div class="grid">
@@ -56,6 +57,10 @@ $isOverdue = $loan['status'] === 'ouvert' && $loan['due_at'] < date('Y-m-d');
             </table>
         <?php else: ?><p>Aucun exemplaire n’est associé à cet emprunt.</p><?php endif; ?>
     </section>
+    <form method="post" action="/emprunts/<?= (int) $loan['id'] ?>/supprimer" onsubmit="return confirm('Supprimer cet emprunt et libérer ses exemplaires non rendus ?')">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+        <button type="submit">Supprimer l’emprunt</button>
+    </form>
 </main>
 </body>
 </html>

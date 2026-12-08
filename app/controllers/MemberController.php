@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\MemberModel;
 use app\services\MemberDetailService;
 use app\services\MemberService;
+use app\services\Flash;
 use Flight;
 
 class MemberController
@@ -18,7 +19,7 @@ class MemberController
             return;
         }
 
-        Flight::render('members/show', ['member' => $member]);
+        Flight::render('members/show', ['member' => $member, 'success' => Flash::pull('success')]);
     }
     public function index(): void
     {

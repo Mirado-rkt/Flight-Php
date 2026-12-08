@@ -2,6 +2,7 @@
 $escape = static function ($value): string {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
+$canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true);
 $pageUrl = static function (int $targetPage) use ($search): string {
     return '/books?' . http_build_query(['q' => $search, 'page' => $targetPage]);
 };
@@ -36,17 +37,19 @@ $pageUrl = static function (int $targetPage) use ($search): string {
 <header>
     <nav aria-label="Navigation principale">
         <a href="/books" aria-current="page">Livres</a>
-        <?php if (in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?><a href="/members">Adhérents</a><?php endif; ?>
+        <?php if (in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?>
+            <a href="/members">Adhérents</a>
+            <a href="/livres/nouveau">Créer un livre</a>
+            <a href="/categories/nouvelle">Créer une catégorie</a>
+            <a href="/emprunts/nouveau">Créer un emprunt</a>
+        <?php endif; ?>
         <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
         <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
-        <a href="/members">Adhérents</a>
-        <a href="/livres/nouveau">Créer un livre</a>
-        <a href="/categories/nouvelle">Créer une catégorie</a>
-        <a href="/emprunts/nouveau">Créer un emprunt</a>
     </nav>
 </header>
 <main>
     <h1>Livres</h1>
+    <?php if (!empty($success)): ?><p role="status"><?= $escape($success) ?></p><?php endif; ?>
     <p class="muted">Catalogue de la bibliothèque et exemplaires disponibles.</p>
 
     <div class="toolbar">
@@ -74,7 +77,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
                             <td><?= $escape($book['category_name']) ?></td>
                             <td><?= $escape($book['isbn'] ?: '—') ?></td>
                             <td><?= (int) $book['available_copies'] ?></td>
-                            <td><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a></td>
+                            <td><?php if ($canManage): ?><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a><?php else: ?>—<?php endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

@@ -64,6 +64,10 @@ $errors = $errors ?? [];
         </fieldset>
         <button type="submit">Enregistrer les modifications</button>
     </form>
+    <form method="post" action="/utilisateurs/<?= (int) $user['id'] ?>/supprimer" onsubmit="return confirm('Désactiver ce compte utilisateur ?')">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+        <button type="submit">Supprimer le compte</button>
+    </form>
 </main>
 </body>
 </html>
