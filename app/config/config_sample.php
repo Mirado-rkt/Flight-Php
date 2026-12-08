@@ -72,14 +72,7 @@ if (Debugger::$showBar && php_sapi_name() !== 'cli') {
  */
 return [
 	'database' => [
-		// uncomment the below 4 lines for mysql
-		// 'host' => 'localhost',
-		// 'dbname' => 'dbname',
-		// 'user' => 'user',
-		// 'password' => 'password'
-
-		// uncomment the following line for sqlite
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite'
+		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'database' . $ds . 'bibliotheque.db',
 	],
 
 	// this is just here for an example

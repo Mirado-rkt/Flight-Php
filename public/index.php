@@ -75,13 +75,12 @@ $config = require($config_file_path);
 // uncomment the following line for MySQL
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
-// uncomment the following line for SQLite
-// $dsn = sqlite:' . $config['database']['file_path'];
+// SQLite database used by the application.
+$dsn = 'sqlite:' . $config['database']['file_path'];
 
-// Uncomment the following lines for a Flight::db() service
-// In development, you'll want the class that captures the queries for you. In production, not so much.
-// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+// Register Flight's PDO-backed database service.
+$pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+$app->register('db', $pdoClass, [ $dsn ]);
 
 /*
  * A route is really just a URL, but saying route makes you sound cooler.

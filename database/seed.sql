@@ -1,6 +1,6 @@
 -- Données de démonstration pour database/schema.sql (SQLite).
--- Les comptes ci-dessous utilisent tous le mot de passe de démonstration : password
--- (hachage bcrypt). Ne pas réutiliser ces identifiants dans un environnement réel.
+-- Tous les comptes de démonstration utilisent le mot de passe : password.
+-- Ce hachage bcrypt et ces comptes sont réservés au développement.
 PRAGMA foreign_keys = ON;
 BEGIN TRANSACTION;
 
