@@ -9,6 +9,25 @@ class LoanModel extends BaseModel
     protected string $table = 'loans';
     protected array $fillable = ['member_id', 'handled_by_user_id', 'borrowed_at', 'due_at', 'status', 'notes'];
 
+    /** Emprunt avec son adhérent et l'agent qui l'a enregistré. */
+    public function findDetail(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT l.*, m.first_name, m.last_name, m.email AS member_email,
+                    m.phone AS member_phone, m.is_active AS member_is_active,
+                    u.full_name AS handled_by_name
+             FROM loans l
+             JOIN members m ON m.id = l.member_id
+             JOIN users u ON u.id = l.handled_by_user_id
+             WHERE l.id = :id
+             LIMIT 1'
+        );
+        $statement->execute(['id' => $id]);
+        $loan = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $loan === false ? null : $loan;
+    }
+
     /** Emprunts d'un adhérent avec le nombre de livres et les informations de l'agent. */
     public function forMember(int $memberId): array
     {

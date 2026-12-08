@@ -50,7 +50,7 @@ $date = static function ($value): string {
         <?php if ($book['loan_history']): ?>
             <table><thead><tr><th>Prêt</th><th>Adhérent</th><th>Exemplaire</th><th>Emprunté le</th><th>À rendre le</th><th>Rendu le</th><th>État au retour</th></tr></thead><tbody>
             <?php foreach ($book['loan_history'] as $loan): ?>
-                <tr><td>#<?= (int) $loan['loan_id'] ?></td><td><?= $e($loan['first_name'] . ' ' . $loan['last_name']) ?></td><td><?= $e($loan['inventory_code']) ?></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= $date($loan['returned_at']) ?></td><td><?= $loan['return_condition'] ? $e(ucfirst($loan['return_condition'])) : '—' ?></td></tr>
+                <tr><td><a href="/emprunts/<?= (int) $loan['loan_id'] ?>">#<?= (int) $loan['loan_id'] ?></a></td><td><?= $e($loan['first_name'] . ' ' . $loan['last_name']) ?></td><td><?= $e($loan['inventory_code']) ?></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= $date($loan['returned_at']) ?></td><td><?= $loan['return_condition'] ? $e(ucfirst($loan['return_condition'])) : '—' ?></td></tr>
             <?php endforeach; ?>
             </tbody></table>
         <?php else: ?><p>Aucun emprunt enregistré pour ce livre.</p><?php endif; ?>
