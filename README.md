@@ -1,70 +1,71 @@
-# Flight PHP Skeleton App Simple Version
+# Application de gestion de bibliothèque
 
-Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
+Application web construite avec PHP, FlightPHP et SQLite. Elle permet de consulter les livres et les adhérents, ainsi que leurs fiches détaillées.
 
-This skeleton application was built for Composer. You also could download a zip of this repo, downloading a zip of the [flightphp/core](https://github.com/flightphp/core) repo, and manually autoload the files by running `require('flight/autoload.php')` in your `app/config/bootstrap.php` file.
+## Prérequis
+
+- PHP 7.4 ou supérieur
+- Composer
+- L’extension PDO SQLite de PHP (`pdo_sqlite`)
+- SQLite en ligne de commande, pour initialiser la base avec les fichiers SQL
+
+Vérifiez les outils disponibles :
+
+```sh
+php -v
+composer --version
+php -m
+sqlite3 --version
+```
+
+Dans la liste de `php -m`, vérifiez la présence de `PDO` et `pdo_sqlite`.
 
 ## Installation
 
-Run this command from the directory in which you want to install your new Flight PHP application. (this will require PHP 7.4 or newer)
+Clonez le dépôt, puis placez-vous à la racine du projet :
 
-```bash
-composer create-project flightphp/skeleton cool-project-name
+```sh
+git clone <URL_DU_DEPOT>
+cd Flight-Php
 ```
 
-Replace `cool-project-name` with the desired directory name for your new application.
+Installez les dépendances PHP :
 
-**Note:** If you are installing with PHP 8.0 or above and want to use `tracy-extensions` be sure to run `composer require --dev flightphp/tracy-extensions "^0.2"` after the project is created.
+```sh
+composer install
+```
 
-### Simple Setup of the Application
+Initialisez la base SQLite avec le schéma et les données de démonstration :
 
-This is basically a single file application. The only exception to this is the config file which is still in the `app/config/` directory. This is a good starting point for smaller projects or projects that you don't anticipate will grow much.
+```sh
+sqlite3 database/bibliotheque.db ".read database/schema.sql"
+sqlite3 database/bibliotheque.db ".read database/seed.sql"
+```
 
-With the simple setup, there is two very import security steps to be aware of. 
-- **DO NOT SAVE SENSITIVE CREDENTIALS TO THE `index.php` FILE**. 
-- **DO NOT COMMIT ANY TYPE OF SENSITIVE CREDENTIALS TO YOUR REPOSITORY**.
+Le chemin de la base est configuré dans `app/config/config.php`. Il pointe par défaut vers `database/bibliotheque.db`. Les commandes SQL peuvent être relancées : le schéma utilise `IF NOT EXISTS` et les données de démonstration `INSERT OR IGNORE`.
 
-This is what the config file is for. If you need to save sensitive credentials (API keys, database credentials, etc), save them to the config file and then reference them in the `index.php` file.
+## Lancer le projet
 
-### More Complex Application
+Depuis la racine du dépôt, démarrez le serveur de développement :
 
-If you want to build a more complex application, go to the [flightphp/skeleton](https://github.com/flightphp/skeleton) project for a more robust setup.
-
-## Running the Application
-
-### No Dependency Setup
-
-To run the application in development, you can run these commands 
-
-```bash
-cd cool-project-name
+```sh
 composer start
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Ouvrez ensuite [http://localhost:8000](http://localhost:8000). Arrêtez le serveur avec `Ctrl+C` dans le terminal.
 
-__Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
+Si le port 8000 est déjà utilisé, lancez directement le serveur PHP sur un autre port :
 
-### Docker Setup
-
-You can [install Docker](https://docs.docker.com/engine/install/) and use `docker-compose` to run the app with `docker`, so you can run these commands:
-```bash
-cd cool-project-name
-docker-compose up -d
-# or if a newer version of docker
-docker compose up -d
-```
-After that, open `http://localhost:8000` in your browser.
-
-### Vagrant Setup
-You can [install Vagrant](https://vagrantup.com/download) and a provider like [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and use simple run the following command to bring up an environment with PHP/MariaDB already setup based on [n0nag0n/firefly](https://github.com/n0nag0n/firefly)
-
-```bash
-cd cool-project-name
-vagrant up
+```sh
+php -S localhost:8080 -t public
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Puis ouvrez [http://localhost:8080](http://localhost:8080).
 
-## Do it!
-That's it! Go build something flipping sweet!
+## Base de données
+
+- `database/schema.sql` crée les tables et les index.
+- `database/seed.sql` ajoute des données de démonstration pour les utilisateurs, adhérents, livres, exemplaires et emprunts.
+- La base utilisée par l’application est `database/bibliotheque.db`.
+
+Pour repartir d’une base neuve, sauvegardez d’abord les données à conserver, supprimez `database/bibliotheque.db`, puis relancez les deux commandes d’initialisation ci-dessus.

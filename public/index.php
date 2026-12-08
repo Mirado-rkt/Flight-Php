@@ -34,6 +34,21 @@ use Tracy\Debugger;
 */
 $ds = DIRECTORY_SEPARATOR;
 
+// Session protégée pour l'authentification et les jetons CSRF.
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+session_set_cookie_params([
+	'lifetime' => 0,
+	'path' => '/',
+	'domain' => '',
+	'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+	'httponly' => true,
+	'samesite' => 'Lax',
+]);
+if (session_status() !== PHP_SESSION_ACTIVE) {
+	session_start();
+}
+
 /*
  * This file is the equivalent of a typical bootstrap file. A bootstrap files 
  * job is to make sure that all the required services, plugins, connections, etc. 
@@ -75,13 +90,17 @@ $config = require($config_file_path);
 // uncomment the following line for MySQL
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
-// uncomment the following line for SQLite
-// $dsn = sqlite:' . $config['database']['file_path'];
+// SQLite database used by the application.
+$dsn = 'sqlite:' . $config['database']['file_path'];
 
-// Uncomment the following lines for a Flight::db() service
-// In development, you'll want the class that captures the queries for you. In production, not so much.
-// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+// Register Flight's PDO-backed database service.
+$pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+$app->register('db', $pdoClass, [ $dsn ]);
+$app->db()->exec('PRAGMA foreign_keys = ON');
+
+if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	session_start();
+}
 
 /*
  * A route is really just a URL, but saying route makes you sound cooler.
@@ -91,7 +110,7 @@ $config = require($config_file_path);
  * The below are just examples you can use to understand how it works. Feel free to change it up.
  */
 Flight::route('GET /', function() {
-	echo '<h1>Welcome to the Flight Simple Example!</h1><h2>You are gonna do great things!</h2>';
+	Flight::redirect(isset($_SESSION['user']) ? '/books' : '/connexion');
 });
 
 Flight::route('GET /hello-world/@name', function($name) {
@@ -100,6 +119,7 @@ Flight::route('GET /hello-world/@name', function($name) {
 
 Flight::group('/api', function() {
 	Flight::route('GET /users', function() {
+		if (!\app\services\AuthMiddleware::requireRoles(['administrateur'])) { return; }
 		// You could actually pull data from the database if you had one set up
 		// $users = Flight::db()->fetchAll("SELECT * FROM users");
 		$users = [
@@ -114,6 +134,7 @@ Flight::group('/api', function() {
 		Flight::json($users, 200, true, 'utf-8', JSON_PRETTY_PRINT);
 	});
 	Flight::route('GET /users/@id:[0-9]', function($id) {
+		if (!\app\services\AuthMiddleware::requireRoles(['administrateur'])) { return; }
 		// You could actually pull data from the database if you had one set up
 		// $user = Flight::db()->fetchRow("SELECT * FROM users WHERE id = ?", [ $id ]);
 		$users = [
@@ -132,6 +153,7 @@ Flight::group('/api', function() {
 		Flight::json($user, 200, true, 'utf-8', JSON_PRETTY_PRINT);
 	});
 	Flight::route('POST /users/@id:[0-9]', function($id) {
+		if (!\app\services\AuthMiddleware::requireRoles(['administrateur'])) { return; }
 		// You could actually update data from the database if you had one set up
 		// $statement = Flight::db()->runQuery("UPDATE users SET email = ? WHERE id = ?", [ Flight::data['email'], $id ]);
 		Flight::json([ 'success' => true, 'id' => $id ], 200, true, 'utf-8', JSON_PRETTY_PRINT);
@@ -140,6 +162,7 @@ Flight::group('/api', function() {
 
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
+require __DIR__ . '/../app/routes/web.php';
 Flight::start();
 /*
  .----..---.  .--.  .----.  .---.     .---. .-. .-.  .--.  .---.    .----. .-. .-..----. .----..-.  .-.
