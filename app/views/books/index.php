@@ -36,7 +36,9 @@ $pageUrl = static function (int $targetPage) use ($search): string {
 <header>
     <nav aria-label="Navigation principale">
         <a href="/books" aria-current="page">Livres</a>
-        <a href="/members">Adhérents</a>
+        <?php if (in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?><a href="/members">Adhérents</a><?php endif; ?>
+        <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
+        <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
     </nav>
 </header>
 <main>
@@ -63,7 +65,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
                 <tbody>
                     <?php foreach ($items as $book): ?>
                         <tr>
-                            <td><?= $escape($book['title']) ?></td>
+                            <td><a href="/livres/<?= (int) $book['id'] ?>"><?= $escape($book['title']) ?></a></td>
                             <td><?= $escape($book['author']) ?></td>
                             <td><?= $escape($book['category_name']) ?></td>
                             <td><?= $escape($book['isbn'] ?: '—') ?></td>

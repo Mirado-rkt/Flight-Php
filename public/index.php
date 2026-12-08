@@ -34,6 +34,21 @@ use Tracy\Debugger;
 */
 $ds = DIRECTORY_SEPARATOR;
 
+// Session protégée pour l'authentification et les jetons CSRF.
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+session_set_cookie_params([
+	'lifetime' => 0,
+	'path' => '/',
+	'domain' => '',
+	'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+	'httponly' => true,
+	'samesite' => 'Lax',
+]);
+if (session_status() !== PHP_SESSION_ACTIVE) {
+	session_start();
+}
+
 /*
  * This file is the equivalent of a typical bootstrap file. A bootstrap files 
  * job is to make sure that all the required services, plugins, connections, etc. 
@@ -90,7 +105,7 @@ $app->register('db', $pdoClass, [ $dsn ]);
  * The below are just examples you can use to understand how it works. Feel free to change it up.
  */
 Flight::route('GET /', function() {
-	Flight::redirect('/books');
+	Flight::redirect(isset($_SESSION['user']) ? '/books' : '/connexion');
 });
 
 Flight::route('GET /hello-world/@name', function($name) {
@@ -99,6 +114,7 @@ Flight::route('GET /hello-world/@name', function($name) {
 
 Flight::group('/api', function() {
 	Flight::route('GET /users', function() {
+		if (!\app\services\AuthMiddleware::requireRoles(['administrateur'])) { return; }
 		// You could actually pull data from the database if you had one set up
 		// $users = Flight::db()->fetchAll("SELECT * FROM users");
 		$users = [
@@ -113,6 +129,7 @@ Flight::group('/api', function() {
 		Flight::json($users, 200, true, 'utf-8', JSON_PRETTY_PRINT);
 	});
 	Flight::route('GET /users/@id:[0-9]', function($id) {
+		if (!\app\services\AuthMiddleware::requireRoles(['administrateur'])) { return; }
 		// You could actually pull data from the database if you had one set up
 		// $user = Flight::db()->fetchRow("SELECT * FROM users WHERE id = ?", [ $id ]);
 		$users = [
@@ -131,6 +148,7 @@ Flight::group('/api', function() {
 		Flight::json($user, 200, true, 'utf-8', JSON_PRETTY_PRINT);
 	});
 	Flight::route('POST /users/@id:[0-9]', function($id) {
+		if (!\app\services\AuthMiddleware::requireRoles(['administrateur'])) { return; }
 		// You could actually update data from the database if you had one set up
 		// $statement = Flight::db()->runQuery("UPDATE users SET email = ? WHERE id = ?", [ Flight::data['email'], $id ]);
 		Flight::json([ 'success' => true, 'id' => $id ], 200, true, 'utf-8', JSON_PRETTY_PRINT);

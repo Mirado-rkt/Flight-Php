@@ -32,6 +32,12 @@ If you want to build a more complex application, go to the [flightphp/skeleton](
 
 ## Running the Application
 
+### Authentification locale
+
+Les pages `/inscription` et `/connexion` gèrent la création de compte et l'ouverture de session. En développement, la page de connexion propose aussi des boutons de démonstration pour les rôles `utilisateur`, `gestionnaire` et `administrateur`. Ils utilisent les comptes de `database/seed.sql` (mot de passe `password`). Cette connexion rapide est désactivée lorsque `APP_ENV=production`. N'utilisez pas les comptes de démonstration en production.
+
+L'inscription attribue toujours le rôle `utilisateur`; les rôles de gestion sont réservés aux comptes créés par un administrateur. Les routes du catalogue demandent une session, et les listes/fiches d'adhérents sont réservées au gestionnaire et à l'administrateur.
+
 ### No Dependency Setup
 
 To run the application in development, you can run these commands 
