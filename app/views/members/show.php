@@ -60,5 +60,6 @@ $date = static function ($value) use ($e): string {
         <?php else: ?><p>Aucune commande enregistrée.</p><?php endif; ?>
     </section>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

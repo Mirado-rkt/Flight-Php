@@ -19,11 +19,13 @@ class BookController
             'data' => [],
             'errors' => [],
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
     public function store(): void
     {
+        if (!$this->validateCsrf()) { return; }
         $service = new BookService(
             new BookModel(Flight::db()),
             10,
@@ -43,6 +45,7 @@ class BookController
             'data' => $result['data'],
             'errors' => $result['errors'],
             'success' => null,
+            'csrf' => CsrfService::token(),
         ]);
     }
 
@@ -62,11 +65,13 @@ class BookController
             'data' => $book,
             'errors' => [],
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
     public function update(string $id): void
     {
+        if (!$this->validateCsrf()) { return; }
         $id = (int) $id;
         $db = Flight::db();
         $books = new BookModel($db);
@@ -91,6 +96,7 @@ class BookController
             'data' => $result['data'],
             'errors' => $result['errors'],
             'success' => null,
+            'csrf' => CsrfService::token(),
         ]);
     }
 
@@ -153,5 +159,13 @@ class BookController
         $data['success'] = Flash::pull('success');
 
         Flight::render('books/index', $data);
+    }
+
+    private function validateCsrf(): bool
+    {
+        if (CsrfService::isValid($_POST['_csrf'] ?? null)) { return true; }
+        Flight::response()->status(403);
+        Flight::render('errors/403');
+        return false;
     }
 }

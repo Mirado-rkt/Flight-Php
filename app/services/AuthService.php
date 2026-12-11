@@ -21,10 +21,10 @@ class AuthService
         if ($name === '' || strlen($name) > 120) {
             throw new InvalidArgumentException('Saisissez un nom complet (120 caractères maximum).');
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
             throw new InvalidArgumentException('Saisissez une adresse e-mail valide.');
         }
-        if (strlen($password) < 8) {
+        if (strlen($password) < 8 || strlen($password) > 4096) {
             throw new InvalidArgumentException('Le mot de passe doit contenir au moins 8 caractères.');
         }
         if ($password !== $confirmation) {

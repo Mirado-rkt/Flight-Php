@@ -130,21 +130,6 @@ $hasFilters = $search !== '' || $statusFilter !== null;
         </span>
     </nav>
 </main>
-<script>
-(function () {
-    var form = document.getElementById('members-filter-form');
-    var input = document.getElementById('q');
-    var status = document.getElementById('status');
-    var timer = null;
-    if (!form || !input) return;
-    input.addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () { form.submit(); }, 350);
-    });
-    if (status) {
-        status.addEventListener('change', function () { form.submit(); });
-    }
-})();
-</script>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

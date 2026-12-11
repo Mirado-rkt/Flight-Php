@@ -21,6 +21,7 @@ $errors = $errors ?? [];
     <h1>Modifier l’utilisateur</h1>
     <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
     <form class="card" method="post" action="/utilisateurs/<?= (int) $user['id'] ?>">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
             <label for="full_name">Nom complet *</label>
             <input id="full_name" name="full_name" required maxlength="150" value="<?= $e($data['full_name'] ?? '') ?>" aria-describedby="name-error">
@@ -69,5 +70,6 @@ $errors = $errors ?? [];
         <button type="submit">Supprimer le compte</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

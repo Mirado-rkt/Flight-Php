@@ -27,6 +27,7 @@ $activeCategoryIds = array_map(static function (array $category): string {
     <h1>Modifier le livre</h1>
     <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
     <form class="card" method="post" action="/livres/<?= (int) $book['id'] ?>">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
             <label for="title">Titre *</label>
             <input id="title" name="title" required maxlength="200" value="<?= $e($data['title'] ?? '') ?>" aria-describedby="title-error">
@@ -83,5 +84,6 @@ $activeCategoryIds = array_map(static function (array $category): string {
         <button type="submit">Enregistrer les modifications</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

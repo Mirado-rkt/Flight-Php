@@ -45,5 +45,6 @@ $e = static function ($value): string {
         </table></div>
     <?php endif; ?>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

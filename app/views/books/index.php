@@ -142,21 +142,6 @@ $hasFilters = $search !== '' || $categoryId !== null;
         </span>
     </nav>
 </main>
-<script>
-(function () {
-    var form = document.getElementById('books-filter-form');
-    var input = document.getElementById('q');
-    var category = document.getElementById('category_id');
-    var timer = null;
-    if (!form || !input) return;
-    input.addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () { form.submit(); }, 350);
-    });
-    if (category) {
-        category.addEventListener('change', function () { form.submit(); });
-    }
-})();
-</script>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

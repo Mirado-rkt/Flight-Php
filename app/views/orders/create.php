@@ -80,5 +80,6 @@ $quantities = $data['quantities'] ?? [];
         <button type="submit">Envoyer la commande</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>
