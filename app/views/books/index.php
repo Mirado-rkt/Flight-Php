@@ -37,14 +37,15 @@ $pageUrl = static function (int $targetPage) use ($search): string {
 <header>
     <nav aria-label="Navigation principale">
         <a href="/books" aria-current="page">Livres</a>
-        <?php if (in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?>
-            <a href="/members">Adhérents</a>
-            <a href="/livres/nouveau">Créer un livre</a>
-            <a href="/categories/nouvelle">Créer une catégorie</a>
-            <a href="/emprunts/nouveau">Créer un emprunt</a>
+        <a href="/categories">Catégories</a>
+        <a href="/commandes">Commandes</a>
+        <?php if (!$canManage): ?><a href="/commandes/nouvelle">+ Commander</a><?php endif; ?>
+        <?php if ($canManage): ?>
+            <a href="/members">Clients</a>
+            <a href="/livres/nouveau">+ Livre</a>
+            <a href="/categories/nouvelle">+ Catégorie</a>
         <?php endif; ?>
         <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/utilisateurs">Utilisateurs</a><?php endif; ?>
-        <?php if (($_SESSION['user']['role'] ?? '') === 'utilisateur'): ?><a href="/mon-espace">Mes emprunts</a><?php endif; ?>
         <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
         <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
     </nav>
@@ -52,7 +53,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
 <main>
     <h1>Livres</h1>
     <?php if (!empty($success)): ?><p role="status"><?= $escape($success) ?></p><?php endif; ?>
-    <p class="muted">Catalogue de la bibliothèque et exemplaires disponibles.</p>
+    <p class="muted">Catalogue des livres disponibles à la commande (prix et stock).</p>
 
     <div class="toolbar">
         <form method="get" action="/books" role="search">
@@ -69,7 +70,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th scope="col">Titre</th><th scope="col">Auteur</th><th scope="col">Catégorie</th><th scope="col">ISBN</th><th scope="col">Disponibles</th><th scope="col">Actions</th></tr>
+                    <tr><th scope="col">Titre</th><th scope="col">Auteur</th><th scope="col">Catégorie</th><th scope="col">Prix</th><?php if ($canManage): ?><th scope="col">Stock</th><?php endif; ?><th scope="col">Actions</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($items as $book): ?>
@@ -77,15 +78,20 @@ $pageUrl = static function (int $targetPage) use ($search): string {
                             <td><a href="/livres/<?= (int) $book['id'] ?>"><?= $escape($book['title']) ?></a></td>
                             <td><?= $escape($book['author']) ?></td>
                             <td><?= $escape($book['category_name']) ?></td>
-                            <td><?= $escape($book['isbn'] ?: '—') ?></td>
-                            <td><?= (int) $book['available_copies'] ?></td>
+                            <td><?= number_format((float) $book['price'], 0, ',', ' ') ?> Ar</td>
+                            <?php if ($canManage): ?><td><?= (int) $book['stock'] ?></td><?php endif; ?>
                             <td><?php if ($canManage): ?>
                                 <a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a>
                                 <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce livre ?')">
                                     <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
                                     <button type="submit">Supprimer</button>
                                 </form>
-                            <?php else: ?>—<?php endif; ?></td>
+                            <?php else: ?>
+                                <form method="post" action="/livres/<?= (int) $book['id'] ?>/ajouter-commande">
+                                    <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
+                                    <button type="submit">Ajouter à la commande</button>
+                                </form>
+                            <?php endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

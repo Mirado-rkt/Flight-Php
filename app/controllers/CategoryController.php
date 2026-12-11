@@ -9,6 +9,15 @@ use Flight;
 
 class CategoryController
 {
+    public function index(): void
+    {
+        $categories = (new CategoryModel(Flight::db()))->allActiveWithBookCount();
+        Flight::render('categories/index', [
+            'categories' => $categories,
+            'success' => Flash::pull('success'),
+        ]);
+    }
+
     public function create(): void
     {
         Flight::render('categories/create', [

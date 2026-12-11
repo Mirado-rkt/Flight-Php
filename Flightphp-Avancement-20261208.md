@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 1 | Produits et catégories | Terminé | 2026-12-11 |
+| 2 | Commandes et lignes de commande | Terminé | 2026-12-11 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 2026-12-11 | … |
+| Liste des produits avec leur catégorie | [x] | 2026-12-11 | … |
+| Détail d'un produit | [x] | 2026-12-11 | … |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 2026-12-11 | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 2026-12-11 | … |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+La table `books` référence `categories(id)` via une clé étrangère `ON DELETE RESTRICT` pour empêcher la suppression physique d'une catégorie utilisée, et porte les contraintes `CHECK (price >= 0)` et `CHECK (stock >= 0)` en plus de la validation côté serveur dans `BookService`.
 
 ---
 
@@ -69,22 +69,22 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 2026-12-11 | … |
+| Création d'une commande avec plusieurs lignes | [x] | 2026-12-11 | … |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-11 | … |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 2026-12-11 | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-11 | … |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 2026-12-11 | … |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 2026-12-11 | … |
+| Annulation d'une commande par le gestionnaire | [x] | 2026-12-11 | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Chaque ligne (`order_lines`) copie `books.price` dans `unit_price` et calcule `line_total = quantity * unit_price`. Lors de la création ou de toute modification des lignes sur un brouillon, `OrderModel::recalculateTotal()` somme les `line_total` pour mettre à jour `orders.total_amount`. Copier `unit_price` fige le prix au moment de la commande afin qu'un changement ultérieur du prix du livre n'altère pas l'historique des commandes passées.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Vérifié via `OrderService::getDetailForUser()`, `addOrUpdateLine()` et `changeStatus()` : si l'utilisateur connecté (`utilisateur`, ex. id 1) tente d'ouvrir ou de modifier la commande d'un autre utilisateur (ex. id 4), le serveur renvoie HTTP `403` (vue `errors/403`). Seul un `gestionnaire` ou `administrateur` peut annuler une commande (`cancelled`) ou la passer à `delivered`.
 
 ---
 

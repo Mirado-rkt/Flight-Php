@@ -18,6 +18,19 @@ class CategoryModel extends BaseModel
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** Liste des catégories actives avec le nombre de livres associés. */
+    public function allActiveWithBookCount(): array
+    {
+        return $this->db->query(
+            'SELECT c.*, COUNT(b.id) AS book_count
+             FROM categories c
+             LEFT JOIN books b ON b.category_id = c.id AND b.deleted_at IS NULL
+             WHERE c.deleted_at IS NULL
+             GROUP BY c.id
+             ORDER BY c.name'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** Recherche une catégorie par nom (insensible à la casse). */
     public function findByName(string $name): ?array
     {

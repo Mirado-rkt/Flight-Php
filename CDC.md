@@ -1,10 +1,10 @@
-# Cahier des charges : application de gestion de bibliothèque
+# Cahier des charges : application de gestion de librairie et commandes de livres
 
 Travail en binôme · Décembre 2026 · ITUniversity
 
 ## 1. Contexte et objectif
 
-Une petite bibliothèque (communale, scolaire, associative ou universitaire) souhaite une application web pour gérer ses adhérents, ses livres et ses prêts. Le cadre est volontairement général : le binôme choisit un contexte concret (bibliothèque de quartier, bibliothèque d'école, médiathèque d'association, centre de documentation) et adapte les noms et les libellés.
+Une librairie souhaite une application web pour gérer ses clients, son catalogue de livres (catégories, prix unitaire, stock) et ses commandes de livres. Le cadre permet aux utilisateurs de consulter le catalogue et de passer des commandes (une commande = une ou plusieurs lignes de commande), tandis que le personnel gère le catalogue, les clients et le suivi des commandes.
 
 
 ## 2. Organisation et consignes
@@ -17,10 +17,10 @@ Une petite bibliothèque (communale, scolaire, associative ou universitaire) sou
 
 ## 3. Rôles
 
-- **Visiteur :** personne non connectée (peut éventuellement consulter le catalogue, à décider).
-- **Utilisateur :** employé ou bénévole qui saisit les prêts et les retours.
-- **Gestionnaire :** responsable de la bibliothèque (catalogue, adhérents, suivi de l'activité).
-- **Administrateur :** responsable des comptes et des droits.
+- **Visiteur :** personne non connectée (accède uniquement aux pages d'inscription et de connexion ; redirigée vers `/connexion` pour les écrans protégés).
+- **Utilisateur :** client/utilisateur connecté qui consulte le catalogue et les catégories en lecture seule (sans voir le stock), ajoute des livres à sa commande, crée et valide ses propres commandes, et ne peut consulter ou modifier que ses propres commandes.
+- **Gestionnaire :** responsable de la librairie (CRUD livres avec prix/stock, catégories, clients ; traitement des commandes : consultation de toutes les commandes, passage au statut livré et annulation). Ne passe pas de commande.
+- **Administrateur :** hérite des droits du gestionnaire (sans passer de commande) et gère les comptes utilisateurs et les rôles.
 
 
 ## 4. Fonctionnalités attendues
@@ -41,13 +41,9 @@ Une petite bibliothèque (communale, scolaire, associative ou universitaire) sou
 
 ## 5. Données
 
-Entités à prévoir : User, Member, Category, Book, Loan, LoanLine. Une entité AuditLog (journal des actions) est possible en niveau avancé.
+Entités du modèle : `User`, `Member` (Client), `Category`, `Book` (avec `price` et `stock`), `Order` (statuts : `draft`, `validated`, `delivered`, `cancelled`) et `OrderLine` (avec `quantity`, `unit_price` copié au moment de la commande, et `line_total`). Une entité `AuditLog` (journal des actions) est possible en niveau avancé.
 
-Un adhérent effectue plusieurs prêts ; un prêt contient plusieurs lignes ; chaque ligne concerne un livre. Une catégorie regroupe plusieurs livres.
-
-Point à trancher et à justifier : faut-il distinguer le livre (le titre) de l'exemplaire physique (une entité Copy) pour gérer plusieurs exemplaires d'un même titre ?
-
-À produire : les attributs, les types, les clés, les contraintes et un schéma du modèle de données.
+Un utilisateur (`User`) / client (`Member`) effectue plusieurs commandes (`Order`) ; une commande contient une ou plusieurs lignes (`OrderLine`) ; chaque ligne concerne un livre (`Book`) dont le prix unitaire est figé dans `unit_price` afin de préserver l'historique comptable même si le prix du livre évolue ensuite. Une catégorie (`Category`) regroupe plusieurs livres.
 
 ## 6. Design d'interface
 

@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\MemberModel;
 use app\models\UserModel;
 use app\services\AuthService;
 use app\services\CsrfService;
@@ -43,6 +44,7 @@ class AuthController
                 (string) ($_POST['password'] ?? ''),
                 (string) ($_POST['password_confirmation'] ?? '')
             );
+            (new MemberModel(Flight::db()))->ensureForUser($user);
             $this->startUserSession($user);
             Flight::redirect('/books');
         } catch (InvalidArgumentException $exception) {

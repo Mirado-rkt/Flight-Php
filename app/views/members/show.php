@@ -38,26 +38,26 @@ $date = static function ($value) use ($e): string {
         </div>
     </section>
 
-    <section class="card" aria-labelledby="loans-active">
-        <h2 id="loans-active">Prêts en cours (<?= count($member['active_loans']) ?>)</h2>
-        <?php if ($member['active_loans']): ?>
-            <table><thead><tr><th>Prêt</th><th>Emprunté le</th><th>À rendre le</th><th>Exemplaires</th><th>Agent</th><th>État</th><th>Actions</th></tr></thead><tbody>
-            <?php foreach ($member['active_loans'] as $loan): ?>
-                <tr><td><a href="/emprunts/<?= (int) $loan['id'] ?>">#<?= (int) $loan['id'] ?></a></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= (int) $loan['copy_count'] ?></td><td><?= $e($loan['handled_by_name']) ?></td><td><?= strtotime($loan['due_at']) < strtotime(date('Y-m-d')) ? 'En retard' : 'En cours' ?></td><td><form method="post" action="/emprunts/<?= (int) $loan['id'] ?>/supprimer" onsubmit="return confirm('Supprimer cet emprunt ?')"><input type="hidden" name="_csrf" value="<?= $e($csrf) ?>"><button type="submit">Supprimer</button></form></td></tr>
+    <section class="card" aria-labelledby="orders-active">
+        <h2 id="orders-active">Commandes en cours (<?= count($member['active_orders']) ?>)</h2>
+        <?php if ($member['active_orders']): ?>
+            <table><thead><tr><th>Commande</th><th>Date</th><th>Lignes</th><th>Total</th><th>Utilisateur</th><th>Statut</th></tr></thead><tbody>
+            <?php foreach ($member['active_orders'] as $order): ?>
+                <tr><td><a href="/commandes/<?= (int) $order['id'] ?>">#<?= (int) $order['id'] ?></a></td><td><?= $date($order['ordered_at']) ?></td><td><?= (int) $order['line_count'] ?></td><td><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td><td><?= $e($order['user_name']) ?></td><td><?= $e($order['status']) ?></td></tr>
             <?php endforeach; ?>
             </tbody></table>
-        <?php else: ?><p>Aucun prêt en cours.</p><?php endif; ?>
+        <?php else: ?><p>Aucune commande en cours.</p><?php endif; ?>
     </section>
 
-    <section class="card" aria-labelledby="loans-history">
-        <h2 id="loans-history">Historique des prêts</h2>
-        <?php if ($member['loans']): ?>
-            <table><thead><tr><th>Prêt</th><th>Emprunté le</th><th>À rendre le</th><th>Exemplaires</th><th>Agent</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
-            <?php foreach ($member['loans'] as $loan): ?>
-                <tr><td><a href="/emprunts/<?= (int) $loan['id'] ?>">#<?= (int) $loan['id'] ?></a></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= (int) $loan['copy_count'] ?></td><td><?= $e($loan['handled_by_name']) ?></td><td><?= $e(ucfirst($loan['status'])) ?></td><td><form method="post" action="/emprunts/<?= (int) $loan['id'] ?>/supprimer" onsubmit="return confirm('Supprimer cet emprunt ?')"><input type="hidden" name="_csrf" value="<?= $e($csrf) ?>"><button type="submit">Supprimer</button></form></td></tr>
+    <section class="card" aria-labelledby="orders-history">
+        <h2 id="orders-history">Historique des commandes</h2>
+        <?php if ($member['orders']): ?>
+            <table><thead><tr><th>Commande</th><th>Date</th><th>Lignes</th><th>Total</th><th>Utilisateur</th><th>Statut</th></tr></thead><tbody>
+            <?php foreach ($member['orders'] as $order): ?>
+                <tr><td><a href="/commandes/<?= (int) $order['id'] ?>">#<?= (int) $order['id'] ?></a></td><td><?= $date($order['ordered_at']) ?></td><td><?= (int) $order['line_count'] ?></td><td><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td><td><?= $e($order['user_name']) ?></td><td><?= $e($order['status']) ?></td></tr>
             <?php endforeach; ?>
             </tbody></table>
-        <?php else: ?><p>Aucun prêt enregistré.</p><?php endif; ?>
+        <?php else: ?><p>Aucune commande enregistrée.</p><?php endif; ?>
     </section>
 </main>
 </body>

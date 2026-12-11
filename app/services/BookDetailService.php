@@ -21,12 +21,7 @@ class BookDetailService
             return null;
         }
 
-        $book['copies'] = $this->books->copiesForDetail($id);
-        $book['loan_history'] = $this->books->loanHistory($id);
-        $book['copy_count'] = count($book['copies']);
-        $book['available_count'] = count(array_filter($book['copies'], static function (array $copy): bool {
-            return (int) $copy['is_available'] === 1;
-        }));
+        $book['order_history'] = $this->books->orderHistory($id);
 
         return $book;
     }

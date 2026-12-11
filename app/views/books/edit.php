@@ -66,6 +66,16 @@ $activeCategoryIds = array_map(static function (array $category): string {
             <?php if (isset($errors['published_year'])): ?><small class="error" id="year-error"><?= $e($errors['published_year']) ?></small><?php endif; ?>
         </div>
         <div class="field">
+            <label for="price">Prix unitaire (Ar) *</label>
+            <input id="price" name="price" type="number" step="0.01" min="0" required value="<?= $e($data['price'] ?? '0') ?>" aria-describedby="price-error">
+            <?php if (isset($errors['price'])): ?><small class="error" id="price-error"><?= $e($errors['price']) ?></small><?php endif; ?>
+        </div>
+        <div class="field">
+            <label for="stock">Stock *</label>
+            <input id="stock" name="stock" type="number" min="0" required value="<?= $e($data['stock'] ?? '0') ?>" aria-describedby="stock-error">
+            <?php if (isset($errors['stock'])): ?><small class="error" id="stock-error"><?= $e($errors['stock']) ?></small><?php endif; ?>
+        </div>
+        <div class="field">
             <label for="description">Description</label>
             <textarea id="description" name="description" maxlength="2000" aria-describedby="description-error"><?= $e($data['description'] ?? '') ?></textarea>
             <?php if (isset($errors['description'])): ?><small class="error" id="description-error"><?= $e($errors['description']) ?></small><?php endif; ?>

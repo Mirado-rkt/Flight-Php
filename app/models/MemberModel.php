@@ -81,18 +81,17 @@ class MemberModel extends BaseModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Historique des prêts utilisé par la fiche d'un adhérent. */
-    public function loansWithCounts(int $memberId): array
+    /** Historique des commandes utilisé par la fiche d'un client. */
+    public function ordersWithCounts(int $memberId): array
     {
         $statement = $this->db->prepare(
-            'SELECT l.*, u.full_name AS handled_by_name, COUNT(ll.id) AS copy_count,
-                    SUM(CASE WHEN ll.returned_at IS NULL THEN 1 ELSE 0 END) AS outstanding_count
-             FROM loans l
-             JOIN users u ON u.id = l.handled_by_user_id
-             LEFT JOIN loan_lines ll ON ll.loan_id = l.id
-             WHERE l.member_id = :member_id
-             GROUP BY l.id
-             ORDER BY l.borrowed_at DESC, l.id DESC'
+            'SELECT o.*, u.full_name AS user_name, COUNT(ol.id) AS line_count
+             FROM orders o
+             JOIN users u ON u.id = o.user_id
+             LEFT JOIN order_lines ol ON ol.order_id = o.id
+             WHERE o.member_id = :member_id AND o.deleted_at IS NULL
+             GROUP BY o.id
+             ORDER BY o.ordered_at DESC, o.id DESC'
         );
         $statement->execute(['member_id' => $memberId]);
 

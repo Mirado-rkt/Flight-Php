@@ -4,10 +4,8 @@ namespace app\controllers;
 
 use app\models\BookModel;
 use app\models\CategoryModel;
-use app\models\CopyModel;
 use app\services\BookDetailService;
 use app\services\BookService;
-use app\services\BookInventoryService;
 use app\services\CsrfService;
 use app\services\Flash;
 use Flight;
@@ -133,25 +131,6 @@ class BookController
         ]);
     }
 
-    public function updateInventory(string $id): void
-    {
-        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
-            Flight::response()->status(403);
-            Flight::render('errors/403');
-            return;
-        }
-        $db = Flight::db();
-        $bookId = (int) $id;
-        $result = (new BookInventoryService($db, new BookModel($db), new CopyModel($db)))
-            ->setTotal($bookId, $_POST['total_copies'] ?? null);
-        if (!empty($result['missing'])) {
-            Flight::response()->status(404);
-            Flight::render('errors/404', ['message' => $result['message']]);
-            return;
-        }
-        Flash::set($result['ok'] ? 'success' : 'error', $result['message']);
-        Flight::redirect('/livres/' . $bookId);
-    }
     public function index(): void
     {
         $request = Flight::request();

@@ -1,20 +1,18 @@
 <?php
 
 use app\controllers\AuthController;
-use app\controllers\BorrowingController;
 use app\controllers\BookController;
 use app\controllers\CategoryController;
-use app\controllers\LoanController;
 use app\controllers\MemberController;
+use app\controllers\OrderController;
 use app\controllers\UserController;
 use app\services\AuthMiddleware;
 
 $auth = new AuthController();
-$borrowing = new BorrowingController();
 $books = new BookController();
 $categories = new CategoryController();
-$loans = new LoanController();
 $members = new MemberController();
+$orders = new OrderController();
 $users = new UserController();
 
 $allRoles = ['utilisateur', 'gestionnaire', 'administrateur'];
@@ -28,15 +26,18 @@ Flight::route('GET /connexion', [$auth, 'showLogin']);
 Flight::route('POST /connexion', [$auth, 'login']);
 Flight::route('POST /connexion-rapide', [$auth, 'quickLogin']);
 Flight::route('POST /deconnexion', [$auth, 'logout']);
-Flight::route('GET /mon-espace', function () use ($borrowing) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->index(); }
-});
-Flight::route('POST /mon-espace/emprunts/@id:[0-9]+/retourner', function ($id) use ($borrowing) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->returnLoan($id); }
+
+Flight::route('GET /mon-espace', function () use ($allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) {
+        Flight::redirect('/commandes');
+    }
 });
 
-// Catalogue : lecture pour tout compte connecté, gestion réservée au personnel.
+// Catalogue : lecture pour tout compte connecté, écriture réservée au gestionnaire/admin.
 Flight::route('GET /books', function () use ($books, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $books->index(); }
+});
+Flight::route('GET /livres', function () use ($books, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $books->index(); }
 });
 Flight::route('GET /livres/nouveau', function () use ($books, $staffRoles) {
@@ -51,12 +52,6 @@ Flight::route('GET /livres/@id:[0-9]+/modifier', function ($id) use ($books, $st
 Flight::route('POST /livres/@id:[0-9]+', function ($id) use ($books, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $books->update($id); }
 });
-Flight::route('POST /livres/@id:[0-9]+/exemplaires', function ($id) use ($books, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $books->updateInventory($id); }
-});
-Flight::route('POST /livres/@id:[0-9]+/emprunter', function ($id) use ($borrowing) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->borrow($id); }
-});
 Flight::route('POST /livres/@id:[0-9]+/supprimer', function ($id) use ($books, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $books->delete($id); }
 });
@@ -64,8 +59,22 @@ Flight::route('GET /livres/@id:[0-9]+', function ($id) use ($books, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $books->show($id); }
 });
 
-// Données d'adhérents et opérations de prêt réservées au personnel.
+// Catégories : lecture pour tout compte connecté, création réservée au gestionnaire/admin.
+Flight::route('GET /categories', function () use ($categories, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $categories->index(); }
+});
+Flight::route('GET /categories/nouvelle', function () use ($categories, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $categories->create(); }
+});
+Flight::route('POST /categories', function () use ($categories, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $categories->store(); }
+});
+
+// Clients : gestion réservée au gestionnaire/admin.
 Flight::route('GET /members', function () use ($members, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $members->index(); }
+});
+Flight::route('GET /adherents', function () use ($members, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $members->index(); }
 });
 Flight::route('GET /adherents/nouveau', function () use ($members, $staffRoles) {
@@ -86,17 +95,31 @@ Flight::route('POST /adherents/@id:[0-9]+/supprimer', function ($id) use ($membe
 Flight::route('GET /adherents/@id:[0-9]+', function ($id) use ($members, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $members->show($id); }
 });
-Flight::route('GET /emprunts/nouveau', function () use ($loans, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $loans->create(); }
+
+// Commandes : création et modification de brouillon réservées à l'utilisateur ; traitement et consultation pour le personnel.
+Flight::route('GET /commandes', function () use ($orders, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $orders->index(); }
 });
-Flight::route('POST /emprunts', function () use ($loans, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $loans->store(); }
+Flight::route('GET /commandes/nouvelle', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->create(); }
 });
-Flight::route('GET /emprunts/@id:[0-9]+', function ($id) use ($loans, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $loans->show($id); }
+Flight::route('POST /commandes', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->store(); }
 });
-Flight::route('POST /emprunts/@id:[0-9]+/supprimer', function ($id) use ($loans, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $loans->delete($id); }
+Flight::route('POST /livres/@id:[0-9]+/ajouter-commande', function ($id) use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->addBook($id); }
+});
+Flight::route('GET /commandes/@id:[0-9]+', function ($id) use ($orders, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $orders->show($id); }
+});
+Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/quantite', function ($id, $lineId) use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->adjustLineQuantity($id, $lineId); }
+});
+Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/supprimer', function ($id, $lineId) use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->removeLine($id, $lineId); }
+});
+Flight::route('POST /commandes/@id:[0-9]+/statut', function ($id) use ($orders, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $orders->changeStatus($id); }
 });
 
 // Gestion des comptes réservée à l'administrateur.
@@ -111,12 +134,4 @@ Flight::route('POST /utilisateurs/@id:[0-9]+', function ($id) use ($users, $admi
 });
 Flight::route('POST /utilisateurs/@id:[0-9]+/supprimer', function ($id) use ($users, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $users->delete($id); }
-});
-
-// Catégories : création réservée au personnel.
-Flight::route('GET /categories/nouvelle', function () use ($categories, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $categories->create(); }
-});
-Flight::route('POST /categories', function () use ($categories, $staffRoles) {
-    if (AuthMiddleware::requireRoles($staffRoles)) { $categories->store(); }
 });

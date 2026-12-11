@@ -18,7 +18,7 @@ $errors = $errors ?? [];
 <body>
 <main>
     <nav class="links" aria-label="Navigation">
-        <a href="/books">Catalogue</a><a href="/categories/nouvelle">Créer une catégorie</a><a href="/emprunts/nouveau">Créer un emprunt</a>
+        <a href="/books">Catalogue</a><a href="/categories">Catégories</a><a href="/commandes">Commandes</a><a href="/categories/nouvelle">Créer une catégorie</a>
     </nav>
     <h1>Créer un livre</h1>
     <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
@@ -58,6 +58,16 @@ $errors = $errors ?? [];
             <label for="published_year">Année de publication</label>
             <input id="published_year" name="published_year" type="number" min="1000" max="2100" value="<?= $e($data['published_year'] ?? '') ?>" aria-describedby="year-error">
             <?php if (isset($errors['published_year'])): ?><small class="error" id="year-error"><?= $e($errors['published_year']) ?></small><?php endif; ?>
+        </div>
+        <div class="field">
+            <label for="price">Prix unitaire (Ar) *</label>
+            <input id="price" name="price" type="number" step="0.01" min="0" required value="<?= $e($data['price'] ?? '0') ?>" aria-describedby="price-error">
+            <?php if (isset($errors['price'])): ?><small class="error" id="price-error"><?= $e($errors['price']) ?></small><?php endif; ?>
+        </div>
+        <div class="field">
+            <label for="stock">Stock *</label>
+            <input id="stock" name="stock" type="number" min="0" required value="<?= $e($data['stock'] ?? '0') ?>" aria-describedby="stock-error">
+            <?php if (isset($errors['stock'])): ?><small class="error" id="stock-error"><?= $e($errors['stock']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="description">Description</label>
