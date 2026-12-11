@@ -107,5 +107,6 @@ $pageUrl = static function (int $targetPage) use ($search): string {
         </span>
     </nav>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

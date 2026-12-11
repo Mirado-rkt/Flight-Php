@@ -40,6 +40,11 @@ class UserController
 
     public function update(string $id): void
     {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
         $id = (int) $id;
         $users = new UserModel(Flight::db());
         $user = $users->findById($id);

@@ -14,4 +14,5 @@ $errors = $errors ?? [];
 <div class="field"><label for="address">Adresse</label><textarea id="address" name="address" maxlength="500"><?= $e($data['address'] ?? '') ?></textarea><?php if (isset($errors['address'])): ?><small class="error"><?= $e($errors['address']) ?></small><?php endif; ?></div>
 <div class="field"><label for="registered_on">Date d’inscription *</label><input id="registered_on" name="registered_on" type="date" required value="<?= $e($data['registered_on'] ?? date('Y-m-d')) ?>"><?php if (isset($errors['registered_on'])): ?><small class="error"><?= $e($errors['registered_on']) ?></small><?php endif; ?></div>
 <div class="field"><label for="is_active">Statut *</label><select id="is_active" name="is_active" required><option value="1"<?= (string) ($data['is_active'] ?? '1') === '1' ? ' selected' : '' ?>>Actif</option><option value="0"<?= (string) ($data['is_active'] ?? '1') === '0' ? ' selected' : '' ?>>Inactif</option></select><?php if (isset($errors['is_active'])): ?><small class="error"><?= $e($errors['is_active']) ?></small><?php endif; ?></div>
-<button type="submit">Créer l’adhérent</button></form></main></body></html>
+<button type="submit">Créer l’adhérent</button></form></main>    <script src="/js/form-guard.js" defer></script>
+</body></html>

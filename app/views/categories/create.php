@@ -23,6 +23,7 @@ $errors = $errors ?? [];
     <h1>Créer une catégorie</h1>
     <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
     <form class="card" method="post" action="/categories">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
             <label for="name">Nom *</label>
             <input id="name" name="name" required maxlength="100" value="<?= $e($data['name'] ?? '') ?>" aria-describedby="name-error">
@@ -36,5 +37,6 @@ $errors = $errors ?? [];
         <button type="submit">Enregistrer la catégorie</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

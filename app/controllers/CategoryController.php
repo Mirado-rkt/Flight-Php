@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\CategoryModel;
 use app\services\CategoryService;
 use app\services\Flash;
+use app\services\CsrfService;
 use Flight;
 
 class CategoryController
@@ -15,6 +16,7 @@ class CategoryController
         Flight::render('categories/index', [
             'categories' => $categories,
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
@@ -24,11 +26,17 @@ class CategoryController
             'data' => [],
             'errors' => [],
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
     public function store(): void
     {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
         $result = (new CategoryService(new CategoryModel(Flight::db())))->create($_POST);
         if ($result['errors'] === []) {
             Flash::set('success', 'La catégorie a été créée avec succès.');
@@ -41,6 +49,7 @@ class CategoryController
             'data' => $result['data'],
             'errors' => $result['errors'],
             'success' => null,
+            'csrf' => CsrfService::token(),
         ]);
     }
 }

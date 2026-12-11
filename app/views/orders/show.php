@@ -107,5 +107,6 @@ $canModify = $isSent && !$isStaff && (int) $order['user_id'] === (int) ($user['i
         <?php endif; ?>
     </section>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

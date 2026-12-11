@@ -23,6 +23,7 @@ $errors = $errors ?? [];
     <h1>Créer un livre</h1>
     <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
     <form class="card" method="post" action="/livres">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
             <label for="title">Titre *</label>
             <input id="title" name="title" required maxlength="200" value="<?= $e($data['title'] ?? '') ?>" aria-describedby="title-error">
@@ -77,5 +78,6 @@ $errors = $errors ?? [];
         <button type="submit">Enregistrer le livre</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

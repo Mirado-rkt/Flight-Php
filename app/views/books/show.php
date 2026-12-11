@@ -74,5 +74,6 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
         <?php else: ?><p>Aucune commande enregistrée pour ce livre.</p><?php endif; ?>
     </section>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

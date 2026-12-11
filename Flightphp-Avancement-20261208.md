@@ -108,15 +108,22 @@ Vérifié via `OrderService::getDetailForUser()`, `addOrUpdateLine()` et `change
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | Nom requis (120 max.), e-mail valide et unique (254 max.), mot de passe 8–4096 caractères et confirmation identique | Erreur près du champ; nom/e-mail conservés |
+| Connexion | Adresse e-mail et mot de passe vérifiés côté serveur | Message générique si identifiants incorrects; e-mail conservé |
+| Livre (création/modification) | Champs requis, ISBN valide/unique, prix >= 0, stock entier >= 0, longueurs maximales | Erreurs près du champ; saisies conservées |
+| Catégorie | Nom requis, longueur maximale, unicité; description limitée | Erreurs près du champ; saisies conservées |
+| Adhérent (création/modification) | Nom/prénom requis, e-mail valide/unique, téléphone/adresse limités, date valide, statut 0/1 | Erreurs près du champ; saisies conservées |
+| Commande | Date valide, notes limitées, quantités entières positives et stock suffisant | Erreurs près des lignes et champs; saisies conservées |
+| Compte utilisateur | Nom/e-mail valides, rôle autorisé, statut 0/1; nouveau mot de passe optionnel validé et confirmé | Erreurs près du champ; données conservées (sauf mots de passe) |
+| Gestion du stock | Total entier de 0 à 10 000, au moins égal aux exemplaires indisponibles | Message d’erreur affiché sur la fiche du livre |
 
 ---
 
