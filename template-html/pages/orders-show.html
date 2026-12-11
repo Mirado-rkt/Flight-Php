@@ -1,0 +1,179 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Commande #3 — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    
+                    <a href="books-index.html">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html" aria-current="page" class="nav-active">Mes commandes</a>
+                    
+                        <a href="orders-create.html">+ Commander</a>
+                    
+                    
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Aina Rakoto (utilisateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    
+<nav aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        
+            <li>
+                
+                    <a href="orders-index.html">Mes commandes</a>
+                
+            </li>
+        
+            <li>
+                
+                    <span aria-current="page">Commande #3</span>
+                
+            </li>
+        
+    </ol>
+</nav>
+
+
+    <div class="page-header">
+        <div>
+            <h1>Commande <span class="num">#3</span></h1>
+            <p class="page-subtitle">Passée le <span class="num">08/12/2026</span> par Aina Rakoto.</p>
+        </div>
+        <span class="status-tag info">● Envoyée</span>
+    </div>
+
+    
+
+
+    <section class="card">
+        <h2>Informations générales</h2>
+        <div class="grid-details">
+            <div><div class="detail-label">Client</div><div class="detail-value">Aina Rakoto</div></div>
+            <div><div class="detail-label">Créée par</div><div class="detail-value">Aina Rakoto</div></div>
+            <div><div class="detail-label">Date</div><div class="detail-value num">08/12/2026</div></div>
+            <div><div class="detail-label">Statut</div><div class="detail-value"><span class="status-tag info">● Envoyée</span></div></div>
+            <div><div class="detail-label">Total</div><div class="detail-value num">22 000 Ar</div></div>
+        </div>
+        
+            <p style="margin-top:1rem;margin-bottom:0;"><strong>Notes :</strong> Retrait en boutique en fin d’après-midi.</p>
+        
+
+        
+    </section>
+
+    <section class="card">
+        <h2>Lignes de commande</h2>
+        
+            <div class="table-wrap">
+                <table class="data-table table-responsive">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Auteur</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Sous-total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                            <tr>
+                                <td data-label="Livre"><a href="books-show.html"><strong>L’Homme qui savait lire les nuages</strong></a></td>
+                                <td data-label="Auteur">Michèle Rakotoson</td>
+                                <td data-label="Quantité">
+                                    
+                                        <div class="qty-control">
+                                            <form method="get" action="#" onsubmit="return false;">
+                                                <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                                <input type="hidden" name="delta" value="-1">
+                                                <button type="submit" class="btn btn-secondary btn-sm btn-qty" aria-label="Diminuer la quantité">−</button>
+                                            </form>
+                                            <strong class="num">1</strong>
+                                            <form method="get" action="#" onsubmit="return false;">
+                                                <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                                <input type="hidden" name="delta" value="1">
+                                                <button type="submit" class="btn btn-secondary btn-sm btn-qty" aria-label="Augmenter la quantité">+</button>
+                                            </form>
+                                        </div>
+                                    
+                                </td>
+                                <td data-label="Prix unitaire" class="num">22 000 Ar</td>
+                                <td data-label="Sous-total" class="num"><strong>22 000 Ar</strong></td>
+                                
+                                    <td data-label="Action">
+                                        <div class="row-actions">
+                                            <form method="get" action="#" onsubmit="return false;">
+                                                <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                                <button type="submit" class="btn btn-danger btn-sm">Retirer</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                
+                            </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+            
+                <div class="actions-row" style="margin-top:1rem;margin-bottom:0;">
+                    <a class="btn btn-secondary" href="books-index.html">+ Ajouter un autre livre depuis le catalogue</a>
+                    <a class="btn btn-primary" href="orders-index.html">Terminer et voir mes commandes</a>
+                </div>
+            
+        
+    </section>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>
