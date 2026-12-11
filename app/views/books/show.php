@@ -35,6 +35,20 @@ $availableCopies = array_values(array_filter($book['copies'], static function (a
     <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
     <?php if (!empty($error)): ?><p role="alert"><?= $e($error) ?></p><?php endif; ?>
 
+    <?php if ($canManage): ?>
+        <section class="card" aria-labelledby="inventory-management">
+            <h2 id="inventory-management">Gérer les exemplaires</h2>
+            <p><?= (int) $book['available_count'] ?> disponible(s) sur <?= (int) $book['copy_count'] ?> enregistré(s).</p>
+            <form method="post" action="/livres/<?= (int) $book['id'] ?>/exemplaires">
+                <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+                <label for="total_copies">Nombre total d’exemplaires</label>
+                <input id="total_copies" name="total_copies" type="number" min="<?= (int) ($book['copy_count'] - $book['available_count']) ?>" max="10000" required value="<?= (int) $book['copy_count'] ?>">
+                <small>La réduction ne peut retirer que des exemplaires disponibles. Minimum : <?= (int) ($book['copy_count'] - $book['available_count']) ?> (exemplaires empruntés, en maintenance ou perdus conservés).</small>
+                <button type="submit">Mettre à jour le stock</button>
+            </form>
+        </section>
+    <?php endif; ?>
+
     <?php if ($canBorrow): ?>
         <p><a href="/mon-espace">Voir mes emprunts</a></p>
         <?php if ($availableCopies !== []): ?>

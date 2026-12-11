@@ -41,6 +41,13 @@ class LoanController
 
     public function store(): void
     {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+        // L'agent est l'utilisateur connecté, il ne doit pas pouvoir être usurpé depuis le formulaire.
+        $_POST['handled_by_user_id'] = (string) ($_SESSION['user']['id'] ?? '');
         $db = Flight::db();
         $result = (new LoanService(
             $db,
@@ -108,6 +115,7 @@ class LoanController
             'data' => $data,
             'errors' => $errors,
             'success' => $success,
+            'csrf' => CsrfService::token(),
         ];
     }
 }

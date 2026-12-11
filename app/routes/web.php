@@ -51,6 +51,9 @@ Flight::route('GET /livres/@id:[0-9]+/modifier', function ($id) use ($books, $st
 Flight::route('POST /livres/@id:[0-9]+', function ($id) use ($books, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $books->update($id); }
 });
+Flight::route('POST /livres/@id:[0-9]+/exemplaires', function ($id) use ($books, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $books->updateInventory($id); }
+});
 Flight::route('POST /livres/@id:[0-9]+/emprunter', function ($id) use ($borrowing) {
     if (AuthMiddleware::requireRoles(['utilisateur'])) { $borrowing->borrow($id); }
 });
