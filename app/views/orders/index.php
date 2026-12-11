@@ -69,6 +69,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
         <?php if (!$isStaff): ?><a href="/commandes/nouvelle">+ Nouvelle commande</a><?php endif; ?>
         <?php if ($isStaff): ?><a href="/members">Clients</a><?php endif; ?>
         <?php if (($user['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
+        <?php if (($user['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
         <span><?= $e($user['full_name'] ?? '') ?> (<?= $e($user['role'] ?? '') ?>)</span>
     </nav>
 </header>

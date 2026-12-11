@@ -34,6 +34,7 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
             <a href="/members">Clients</a>
             <a href="/categories/nouvelle">+ Catégorie</a>
             <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
+            <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
         <?php endif; ?>
     </nav>
 </header>

@@ -3,6 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\BookController;
 use app\controllers\CategoryController;
+use app\controllers\DashboardController;
 use app\controllers\MemberController;
 use app\controllers\OrderController;
 use app\controllers\TrashController;
@@ -12,6 +13,7 @@ use app\services\AuthMiddleware;
 $auth = new AuthController();
 $books = new BookController();
 $categories = new CategoryController();
+$dashboard = new DashboardController();
 $members = new MemberController();
 $orders = new OrderController();
 $trash = new TrashController();
@@ -130,7 +132,10 @@ Flight::route('POST /commandes/@id:[0-9]+/archiver', function ($id) use ($orders
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->archive($id); }
 });
 
-// Gestion des comptes réservée à l'administrateur.
+// Tableau de bord et gestion des comptes réservés à l'administrateur.
+Flight::route('GET /tableau-de-bord', function () use ($dashboard, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $dashboard->index(); }
+});
 Flight::route('GET /utilisateurs', function () use ($users, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $users->index(); }
 });

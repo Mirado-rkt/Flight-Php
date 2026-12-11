@@ -145,19 +145,24 @@ Les livres, catégories, clients et commandes sont archivés avec `deleted_at`; 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] (admin) | … | … |
+| Chiffre d'affaires | [x] (commandes traitées sur la période) | … | … |
+| Commandes en attente | [x] (commandes envoyées sur la période) | … | … |
+| Choix de la période | [x] | … | … |
+| Graphique d'évolution adapté à la donnée | [x] (barres de CA quotidien) | … | … |
+| Totaux identiques à ceux des listes | [x] (liens vers les mêmes filtres date/statut) | … | … |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Barres quotidiennes du chiffre d’affaires des commandes traitées; la hauteur compare simplement les montants de chaque jour.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT ordered_at AS day, SUM(total_amount) AS revenue
+FROM orders
+WHERE deleted_at IS NULL AND status = 'traitee'
+  AND ordered_at >= :date_from AND ordered_at <= :date_to
+GROUP BY ordered_at
+ORDER BY ordered_at;
 ```
 
 ---
