@@ -63,6 +63,7 @@ $hasFilters = $search !== '' || $categoryId !== null;
             <a href="/livres/nouveau">+ Livre</a>
             <a href="/categories/nouvelle">+ Catégorie</a>
         <?php endif; ?>
+        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
         <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/utilisateurs">Utilisateurs</a><?php endif; ?>
         <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
         <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>

@@ -64,6 +64,12 @@ class MemberService
         return $this->members->softDelete($id);
     }
 
+    public function purge(int $id): bool
+    {
+        $member = $this->members->findIncludingDeletedById($id);
+        return $member !== null && $member['deleted_at'] !== null && $this->members->delete($id);
+    }
+
     private function save(array $input, ?int $id): array
     {
         $fields = ['first_name', 'last_name', 'email', 'phone', 'address', 'registered_on', 'is_active'];

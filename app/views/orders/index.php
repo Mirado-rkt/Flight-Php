@@ -68,6 +68,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
         <a href="/commandes" aria-current="page">Commandes</a>
         <?php if (!$isStaff): ?><a href="/commandes/nouvelle">+ Nouvelle commande</a><?php endif; ?>
         <?php if ($isStaff): ?><a href="/members">Clients</a><?php endif; ?>
+        <?php if (($user['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
         <span><?= $e($user['full_name'] ?? '') ?> (<?= $e($user['role'] ?? '') ?>)</span>
     </nav>
 </header>
@@ -113,7 +114,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
                         <th>Lignes</th>
                         <th><?= $sortLink('total_amount', 'Total') ?></th>
                         <th><?= $sortLink('status', 'Statut') ?></th>
-                        <th>Détail</th>
+                        <th>Détail</th><th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -127,6 +128,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
                             <td><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td>
                             <td><span class="badge <?= $e($order['status']) ?>"><?= $e($statusLabels[$order['status']] ?? $order['status']) ?></span></td>
                             <td><a href="/commandes/<?= (int) $order['id'] ?>">Ouvrir</a></td>
+                            <td><form method="post" action="/commandes/<?= (int) $order['id'] ?>/archiver" onsubmit="return confirm('Archiver cette commande ? Son historique sera conservé.')"><input type="hidden" name="_csrf" value="<?= $e($csrf) ?>"><button type="submit">Archiver</button></form></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -158,5 +160,6 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
     });
 })();
 </script>
+<script src="/js/form-guard.js" defer></script>
 </body>
 </html>

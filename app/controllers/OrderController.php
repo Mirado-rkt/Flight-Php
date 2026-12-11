@@ -196,6 +196,24 @@ class OrderController
         Flight::redirect('/commandes/' . $orderId);
     }
 
+    public function archive(string $id): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403); Flight::render('errors/403'); return;
+        }
+        try {
+            if (!$this->service()->archive((int) $id, $_SESSION['user'])) {
+                Flight::response()->status(404);
+                Flight::render('errors/404', ['message' => 'La commande est introuvable ou déjà archivée.']);
+                return;
+            }
+            Flash::set('success', 'La commande a été archivée; ses lignes sont conservées.');
+        } catch (\RuntimeException $exception) {
+            Flash::set('error', $exception->getMessage());
+        }
+        Flight::redirect('/commandes');
+    }
+
     public function addBook(string $bookId): void
     {
         if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {

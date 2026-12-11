@@ -96,6 +96,25 @@ class OrderService
         return ['status' => 200, 'order' => $order];
     }
 
+    /** Archive une commande sans supprimer ses lignes ni son historique. */
+    public function archive(int $orderId, array $currentUser): bool
+    {
+        $order = $this->orders->findById($orderId);
+        if ($order === null) { return false; }
+        $isStaff = in_array($currentUser['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+        if (!$isStaff && ((int) $order['user_id'] !== (int) ($currentUser['id'] ?? 0) || $order['status'] !== 'envoyee')) {
+            throw new RuntimeException('Vous pouvez archiver uniquement vos commandes envoyées.');
+        }
+        return $this->orders->softDelete($orderId);
+    }
+
+    /** Purge uniquement une commande déjà archivée; ses lignes sont supprimées en cascade. */
+    public function purge(int $orderId): bool
+    {
+        $order = $this->orders->findIncludingDeletedById($orderId);
+        return $order !== null && $order['deleted_at'] !== null && $this->orders->delete($orderId);
+    }
+
     /**
      * Crée une commande (statut initial : envoyee) avec une ou plusieurs lignes.
      *

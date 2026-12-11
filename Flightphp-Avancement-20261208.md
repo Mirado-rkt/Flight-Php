@@ -129,15 +129,15 @@ Le formulaire en `GET` (déclenché après 350 ms de pause à la saisie ou au ch
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées (livres, catégories, clients et commandes)
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Les livres, catégories, clients et commandes sont archivés avec `deleted_at`; les lignes de commande restent présentes afin de préserver l'historique. La corbeille est réservée à l'administrateur. Une purge de commande supprime ses lignes en cascade; une purge de livre, catégorie ou client est refusée par les clés étrangères s'il existe encore une référence (lignes de commande, livres associés ou commandes). Les comptes utilisateur ne sont pas purgés : leur action « supprimer » les désactive (`is_active = 0`) pour préserver les références historiques.
 
 ---
 

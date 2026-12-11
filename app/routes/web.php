@@ -5,6 +5,7 @@ use app\controllers\BookController;
 use app\controllers\CategoryController;
 use app\controllers\MemberController;
 use app\controllers\OrderController;
+use app\controllers\TrashController;
 use app\controllers\UserController;
 use app\services\AuthMiddleware;
 
@@ -13,6 +14,7 @@ $books = new BookController();
 $categories = new CategoryController();
 $members = new MemberController();
 $orders = new OrderController();
+$trash = new TrashController();
 $users = new UserController();
 
 $allRoles = ['utilisateur', 'gestionnaire', 'administrateur'];
@@ -69,6 +71,9 @@ Flight::route('GET /categories/nouvelle', function () use ($categories, $staffRo
 Flight::route('POST /categories', function () use ($categories, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $categories->store(); }
 });
+Flight::route('POST /categories/@id:[0-9]+/supprimer', function ($id) use ($categories, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $categories->delete($id); }
+});
 
 // Clients : gestion réservée au gestionnaire/admin.
 Flight::route('GET /members', function () use ($members, $staffRoles) {
@@ -121,6 +126,9 @@ Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/supprimer', func
 Flight::route('POST /commandes/@id:[0-9]+/statut', function ($id) use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->changeStatus($id); }
 });
+Flight::route('POST /commandes/@id:[0-9]+/archiver', function ($id) use ($orders, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $orders->archive($id); }
+});
 
 // Gestion des comptes réservée à l'administrateur.
 Flight::route('GET /utilisateurs', function () use ($users, $adminRole) {
@@ -134,4 +142,10 @@ Flight::route('POST /utilisateurs/@id:[0-9]+', function ($id) use ($users, $admi
 });
 Flight::route('POST /utilisateurs/@id:[0-9]+/supprimer', function ($id) use ($users, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $users->delete($id); }
+});
+Flight::route('GET /corbeille', function () use ($trash, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $trash->index(); }
+});
+Flight::route('POST /corbeille/@type/@id:[0-9]+/purger', function ($type, $id) use ($trash, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $trash->purge($type, $id); }
 });

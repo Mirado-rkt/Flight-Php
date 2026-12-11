@@ -52,4 +52,16 @@ class CategoryController
             'csrf' => CsrfService::token(),
         ]);
     }
+
+    public function delete(string $id): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403); Flight::render('errors/403'); return;
+        }
+        if (!(new CategoryService(new CategoryModel(Flight::db())))->delete((int) $id)) {
+            Flight::response()->status(404); Flight::render('errors/404'); return;
+        }
+        Flash::set('success', 'La catégorie a été archivée.');
+        Flight::redirect('/categories');
+    }
 }
