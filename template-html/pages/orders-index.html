@@ -1,0 +1,199 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes commandes — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    
+                    <a href="books-index.html">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html" aria-current="page" class="nav-active">Mes commandes</a>
+                    
+                        <a href="orders-create.html">+ Commander</a>
+                    
+                    
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Aina Rakoto (utilisateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1>Mes commandes</h1>
+            <p class="page-subtitle">Consultez vos commandes envoyées et suivez leur validation.</p>
+        </div>
+        
+            <a class="btn btn-primary" href="orders-create.html">+ Passer une commande</a>
+        
+    </div>
+
+    
+
+
+    <div class="toolbar">
+        <form id="orders-filter-form" class="filter-form" method="get" action="orders-index.html" role="search">
+            <input type="hidden" name="sort" value="ordered_at">
+            <input type="hidden" name="dir" value="desc">
+            <label for="q">Rechercher</label>
+            <input id="q" name="q" type="search" value="" placeholder="#, client, utilisateur">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="">Tous</option>
+                
+                    <option value="envoyee">Envoyée</option>
+                
+                    <option value="traitee">Traitée</option>
+                
+                    <option value="annulee">Annulée</option>
+                
+            </select>
+            <label for="date_from">Du</label>
+            <input id="date_from" name="date_from" type="date" value="">
+            <label for="date_to">Au</label>
+            <input id="date_to" name="date_to" type="date" value="">
+            <button type="submit" class="btn btn-secondary btn-sm">Chercher</button>
+            
+        </form>
+        <span class="muted"><strong class="num">2</strong> commande(s)</span>
+    </div>
+
+    
+        <div class="table-wrap">
+            <table class="data-table table-responsive">
+                <thead>
+                    <tr>
+                        
+                        
+                        <th><a href="orders-index.html">#</a></th>
+                        
+                        <th><a href="orders-index.html">Date ↓</a></th>
+                        
+                        <th><a href="orders-index.html">Client</a></th>
+                        <th>Utilisateur</th>
+                        <th>Lignes</th>
+                        
+                        <th><a href="orders-index.html">Total</a></th>
+                        
+                        <th><a href="orders-index.html">Statut</a></th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                        <tr>
+                            <td data-label="Commande"><a class="num" href="orders-show.html"><strong>#3</strong></a></td>
+                            <td data-label="Date" class="num">08/12/2026</td>
+                            <td data-label="Client">Aina Rakoto</td>
+                            <td data-label="Utilisateur">Aina Rakoto</td>
+                            <td data-label="Lignes" class="num">1</td>
+                            <td data-label="Total" class="num">22 000 Ar</td>
+                            <td data-label="Statut"><span class="status-tag info">● Envoyée</span></td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="orders-show.html">Ouvrir</a>
+                                    <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Archiver cette commande ? Son historique sera conservé.')">
+                                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                        <button type="submit" class="btn btn-danger btn-sm">Archiver</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Commande"><a class="num" href="orders-show.html"><strong>#1</strong></a></td>
+                            <td data-label="Date" class="num">02/12/2026</td>
+                            <td data-label="Client">Aina Rakoto</td>
+                            <td data-label="Utilisateur">Aina Rakoto</td>
+                            <td data-label="Lignes" class="num">2</td>
+                            <td data-label="Total" class="num">70 000 Ar</td>
+                            <td data-label="Statut"><span class="status-tag success">✓ Traitée</span></td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="orders-show.html">Ouvrir</a>
+                                    <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Archiver cette commande ? Son historique sera conservé.')">
+                                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                        <button type="submit" class="btn btn-danger btn-sm">Archiver</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    
+
+    <nav class="pagination" aria-label="Pagination des commandes">
+        <span class="muted">Page <strong class="num">1</strong> sur <strong class="num">1</strong></span>
+        <div class="pagination-links">
+            
+            
+        </div>
+    </nav>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var form = document.getElementById('orders-filter-form');
+    var input = document.getElementById('q');
+    var timer = null;
+    if (!form || !input) return;
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { form.submit(); }, 350);
+    });
+    ['status', 'date_from', 'date_to'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('change', function () { form.submit(); });
+    });
+})();
+</script>
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

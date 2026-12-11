@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Utilisateurs — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    <a href="dashboard.html">Tableau de bord</a>
+                    <a href="books-index.html">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html">Commandes</a>
+                    
+                    
+                        <a href="members-index.html">Clients</a>
+                        <a href="books-create.html">+ Livre</a>
+                        <a href="categories-create.html">+ Catégorie</a>
+                        <a href="members-create.html">+ Client</a>
+                    
+                    
+                        <a href="users-index.html" aria-current="page" class="nav-active">Utilisateurs</a>
+                        <a href="trash.html">Corbeille</a>
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Tovo Admin (administrateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1>Utilisateurs</h1>
+            <p class="page-subtitle">Gestion des comptes, rôles et statuts d’accès.</p>
+        </div>
+    </div>
+
+    
+
+
+    
+        <div class="table-wrap">
+            <table class="data-table table-responsive">
+                <thead>
+                    <tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    
+                        <tr>
+                            <td data-label="Nom"><strong>Aina Rakoto</strong></td>
+                            <td data-label="E-mail">aina.utilisateur@bibliotheque.test</td>
+                            <td data-label="Rôle">Utilisateur</td>
+                            <td data-label="Statut">
+                                
+                                    <span class="status-tag success">✓ Actif</span>
+                                
+                            </td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="users-edit.html">Modifier</a>
+                                    
+                                        <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Désactiver ce compte utilisateur ?')">
+                                            <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                        </form>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Nom"><strong>Miora Gestionnaire</strong></td>
+                            <td data-label="E-mail">miora.gestionnaire@bibliotheque.test</td>
+                            <td data-label="Rôle">Gestionnaire</td>
+                            <td data-label="Statut">
+                                
+                                    <span class="status-tag success">✓ Actif</span>
+                                
+                            </td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="users-edit.html">Modifier</a>
+                                    
+                                        <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Désactiver ce compte utilisateur ?')">
+                                            <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                        </form>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Nom"><strong>Tovo Admin</strong></td>
+                            <td data-label="E-mail">tovo.admin@bibliotheque.test</td>
+                            <td data-label="Rôle">Administrateur</td>
+                            <td data-label="Statut">
+                                
+                                    <span class="status-tag success">✓ Actif</span>
+                                
+                            </td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="users-edit.html">Modifier</a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

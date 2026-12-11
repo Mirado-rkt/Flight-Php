@@ -1,0 +1,233 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Livres — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    
+                    <a href="books-index.html" aria-current="page" class="nav-active">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html">Mes commandes</a>
+                    
+                        <a href="orders-create.html">+ Commander</a>
+                    
+                    
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Aina Rakoto (utilisateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1>Livres</h1>
+            <p class="page-subtitle">Catalogue des livres disponibles à la commande.</p>
+        </div>
+        <div class="actions-row" style="margin:0;">
+            
+                <a class="btn btn-primary" href="orders-create.html">+ Passer une commande</a>
+            
+        </div>
+    </div>
+
+    
+
+
+    <div class="toolbar">
+        <form id="books-filter-form" class="filter-form" method="get" action="books-index.html" role="search">
+            <input type="hidden" name="sort" value="title">
+            <input type="hidden" name="dir" value="asc">
+            <label for="q">Rechercher</label>
+            <input id="q" name="q" type="search" value="" placeholder="Titre, auteur ou ISBN">
+            <label for="category_id">Catégorie</label>
+            <select id="category_id" name="category_id">
+                <option value="">Toutes</option>
+                
+                    <option value="1">Informatique</option>
+                
+                    <option value="2">Littérature malgache</option>
+                
+                    <option value="3">Histoire</option>
+                
+                    <option value="4">Sciences</option>
+                
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Chercher</button>
+            
+        </form>
+        <span class="muted"><strong class="num">4</strong> livre(s)</span>
+    </div>
+
+    
+        <div class="table-wrap">
+            <table class="data-table table-responsive">
+                <thead>
+                    <tr>
+                        
+                        
+                            <th scope="col"><a href="books-index.html">Titre ↑</a></th>
+                        
+                            <th scope="col"><a href="books-index.html">Auteur</a></th>
+                        
+                            <th scope="col"><a href="books-index.html">Catégorie</a></th>
+                        
+                            <th scope="col"><a href="books-index.html">Prix</a></th>
+                        
+                        
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                        <tr>
+                            <td data-label="Titre"><a href="books-show.html"><strong>Clean Code</strong></a></td>
+                            <td data-label="Auteur">Robert C. Martin</td>
+                            <td data-label="Catégorie">Informatique</td>
+                            <td data-label="Prix" class="num">32 000 Ar</td>
+                            
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    
+                                        <form method="get" action="#" onsubmit="return false;">
+                                            <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter à la commande</button>
+                                        </form>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Titre"><a href="books-show.html"><strong>Design Patterns</strong></a></td>
+                            <td data-label="Auteur">Erich Gamma</td>
+                            <td data-label="Catégorie">Informatique</td>
+                            <td data-label="Prix" class="num">45 000 Ar</td>
+                            
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    
+                                        <form method="get" action="#" onsubmit="return false;">
+                                            <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter à la commande</button>
+                                        </form>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Titre"><a href="books-show.html"><strong>L’Homme qui savait lire les nuages</strong></a></td>
+                            <td data-label="Auteur">Michèle Rakotoson</td>
+                            <td data-label="Catégorie">Littérature malgache</td>
+                            <td data-label="Prix" class="num">22 000 Ar</td>
+                            
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    
+                                        <form method="get" action="#" onsubmit="return false;">
+                                            <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter à la commande</button>
+                                        </form>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Titre"><a href="books-show.html"><strong>Histoire de Madagascar</strong></a></td>
+                            <td data-label="Auteur">Pierre Vérin</td>
+                            <td data-label="Catégorie">Histoire</td>
+                            <td data-label="Prix" class="num">28 000 Ar</td>
+                            
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    
+                                        <form method="get" action="#" onsubmit="return false;">
+                                            <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter à la commande</button>
+                                        </form>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    
+
+    <nav class="pagination" aria-label="Pagination des livres">
+        <span class="muted">Page <strong class="num">1</strong> sur <strong class="num">1</strong></span>
+        <div class="pagination-links">
+            
+            
+        </div>
+    </nav>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var form = document.getElementById('books-filter-form');
+    var input = document.getElementById('q');
+    var cat = document.getElementById('category_id');
+    var timer = null;
+    if (!form) return;
+    if (input) {
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () { form.submit(); }, 350);
+        });
+    }
+    if (cat) {
+        cat.addEventListener('change', function () { form.submit(); });
+    }
+})();
+</script>
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

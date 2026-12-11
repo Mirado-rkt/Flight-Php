@@ -10,14 +10,12 @@ $errors = $errors ?? [];
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Modifier un utilisateur — Bibliothèque</title>
-    <style>
-        body{font:16px/1.5 system-ui,sans-serif;color:#17212b;background:#f4f7f9;margin:0}main{max-width:700px;margin:2rem auto;padding:0 1rem}a{color:#075985}.card{background:#fff;border:1px solid #dbe3e8;border-radius:12px;padding:1.25rem}.field{margin:1rem 0}label{display:block;font-weight:600;margin-bottom:.3rem}input,select,button{box-sizing:border-box;font:inherit;width:100%;padding:.65rem;border:1px solid #aebdc6;border-radius:6px}button{width:auto;background:#075985;color:white;border:0;cursor:pointer;margin-top:.5rem}.error{color:#a11616}.success{padding:.75rem;background:#e6f4ec;color:#215c38;border-radius:6px}.muted{color:#52616b;font-size:.92rem}.links{margin:1rem 0}
-    </style>
+    <title>Modifier un utilisateur — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="/css/design-system.css">
 </head>
 <body>
 <?php $activeNav = 'users'; require __DIR__ . '/../partials/navbar.php'; ?>
-<main>
+<main class="page-main page-narrow">
     <?php $breadcrumbs = [['label' => 'Utilisateurs', 'url' => '/utilisateurs'], ['label' => $user['full_name'] ?? 'Utilisateur'], ['label' => 'Modifier']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Modifier l’utilisateur</h1>
     <?php require __DIR__ . '/../partials/flash.php'; ?>
@@ -26,12 +24,12 @@ $errors = $errors ?? [];
         <div class="field">
             <label for="full_name">Nom complet *</label>
             <input id="full_name" name="full_name" required maxlength="150" value="<?= $e($data['full_name'] ?? '') ?>" aria-describedby="name-error">
-            <?php if (isset($errors['full_name'])): ?><small class="error" id="name-error"><?= $e($errors['full_name']) ?></small><?php endif; ?>
+            <?php if (isset($errors['full_name'])): ?><small class="field-error" id="name-error"><?= $e($errors['full_name']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="email">Adresse e-mail *</label>
             <input id="email" name="email" type="email" required maxlength="254" value="<?= $e($data['email'] ?? '') ?>" aria-describedby="email-error">
-            <?php if (isset($errors['email'])): ?><small class="error" id="email-error"><?= $e($errors['email']) ?></small><?php endif; ?>
+            <?php if (isset($errors['email'])): ?><small class="field-error" id="email-error"><?= $e($errors['email']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="role">Rôle *</label>
@@ -40,7 +38,7 @@ $errors = $errors ?? [];
                     <option value="<?= $e($value) ?>"<?= ($data['role'] ?? '') === $value ? ' selected' : '' ?>><?= $e($label) ?></option>
                 <?php endforeach; ?>
             </select>
-            <?php if (isset($errors['role'])): ?><small class="error" id="role-error"><?= $e($errors['role']) ?></small><?php endif; ?>
+            <?php if (isset($errors['role'])): ?><small class="field-error" id="role-error"><?= $e($errors['role']) ?></small><?php endif; ?>
         </div>
         <div class="field">
             <label for="is_active">Statut du compte *</label>
@@ -48,29 +46,35 @@ $errors = $errors ?? [];
                 <option value="1"<?= (int) ($data['is_active'] ?? 1) === 1 ? ' selected' : '' ?>>Actif</option>
                 <option value="0"<?= (int) ($data['is_active'] ?? 1) === 0 ? ' selected' : '' ?>>Inactif</option>
             </select>
-            <?php if (isset($errors['is_active'])): ?><small class="error" id="active-error"><?= $e($errors['is_active']) ?></small><?php endif; ?>
+            <?php if (isset($errors['is_active'])): ?><small class="field-error" id="active-error"><?= $e($errors['is_active']) ?></small><?php endif; ?>
         </div>
         <fieldset class="field">
             <legend>Changer le mot de passe</legend>
-            <p class="muted">Laissez ces champs vides pour conserver le mot de passe actuel.</p>
+            <p class="field-hint">Laissez ces champs vides pour conserver le mot de passe actuel.</p>
             <div class="field">
                 <label for="password">Nouveau mot de passe</label>
                 <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-error">
-                <?php if (isset($errors['password'])): ?><small class="error" id="password-error"><?= $e($errors['password']) ?></small><?php endif; ?>
+                <?php if (isset($errors['password'])): ?><small class="field-error" id="password-error"><?= $e($errors['password']) ?></small><?php endif; ?>
             </div>
             <div class="field">
                 <label for="password_confirmation">Confirmer le nouveau mot de passe</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" aria-describedby="password-confirmation-error">
-                <?php if (isset($errors['password_confirmation'])): ?><small class="error" id="password-confirmation-error"><?= $e($errors['password_confirmation']) ?></small><?php endif; ?>
+                <?php if (isset($errors['password_confirmation'])): ?><small class="field-error" id="password-confirmation-error"><?= $e($errors['password_confirmation']) ?></small><?php endif; ?>
             </div>
         </fieldset>
-        <button type="submit">Enregistrer les modifications</button>
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            <a class="btn btn-secondary" href="/utilisateurs">Annuler</a>
+        </div>
     </form>
-    <form method="post" action="/utilisateurs/<?= (int) $user['id'] ?>/supprimer" onsubmit="return confirm('Désactiver ce compte utilisateur ?')">
-        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
-        <button type="submit">Supprimer le compte</button>
-    </form>
+    <div class="actions-row" style="margin-top:1.25rem;">
+        <form method="post" action="/utilisateurs/<?= (int) $user['id'] ?>/supprimer" onsubmit="return confirm('Désactiver ce compte utilisateur ?')">
+            <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+            <button type="submit" class="btn btn-danger">Supprimer le compte</button>
+        </form>
+    </div>
 </main>
-    <script src="/js/form-guard.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/form-guard.js" defer></script>
 </body>
 </html>

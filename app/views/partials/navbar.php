@@ -12,48 +12,49 @@ $navItem = static function (string $href, string $label, string $key) use ($navA
     return '<a href="' . $navEsc($href) . '"' . $current . '>' . $navEsc($label) . '</a>';
 };
 ?>
-<style>
-    .app-header { background: #153b50; color: #fff; padding: .85rem max(1rem, calc((100% - 1100px) / 2)); }
-    .app-nav { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
-    .app-nav-links { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
-    .app-nav-links a { color: #e2eef4; text-decoration: none; padding: .35rem .65rem; border-radius: .4rem; font-size: .95rem; }
-    .app-nav-links a:hover { background: rgba(255,255,255,.12); color: #fff; }
-    .app-nav-links a.nav-active { background: #fff; color: #153b50; font-weight: 600; }
-    .app-nav-user { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; font-size: .9rem; color: #d6e6ef; }
-    .app-nav-logout { display: inline-flex; margin: 0; }
-    .app-nav-logout button { font: inherit; padding: .35rem .7rem; border: 1px solid rgba(255,255,255,.45); border-radius: .4rem; background: transparent; color: #fff; cursor: pointer; width: auto; margin: 0; }
-    .app-nav-logout button:hover { background: rgba(255,255,255,.14); }
-</style>
 <header class="app-header">
-    <nav class="app-nav" aria-label="Navigation principale">
-        <div class="app-nav-links">
-            <?php if ($navAdmin): ?><?= $navItem('/tableau-de-bord', 'Tableau de bord', 'dashboard') ?><?php endif; ?>
-            <?= $navItem('/books', 'Livres', 'books') ?>
-            <?= $navItem('/categories', 'Catégories', 'categories') ?>
-            <?= $navItem('/commandes', $navStaff ? 'Commandes' : 'Mes commandes', 'orders') ?>
-            <?php if ($navRole === 'utilisateur'): ?>
-                <?= $navItem('/commandes/nouvelle', '+ Commander', 'orders-create') ?>
-            <?php endif; ?>
-            <?php if ($navStaff): ?>
-                <?= $navItem('/members', 'Clients', 'members') ?>
-                <?= $navItem('/livres/nouveau', '+ Livre', 'books-create') ?>
-                <?= $navItem('/categories/nouvelle', '+ Catégorie', 'categories-create') ?>
-                <?= $navItem('/adherents/nouveau', '+ Client', 'members-create') ?>
-            <?php endif; ?>
-            <?php if ($navAdmin): ?>
-                <?= $navItem('/utilisateurs', 'Utilisateurs', 'users') ?>
-                <?= $navItem('/corbeille', 'Corbeille', 'trash') ?>
-            <?php endif; ?>
-            <?= $navItem('/mon-profil', 'Mon profil', 'profile') ?>
-        </div>
-        <?php if ($navUser !== []): ?>
-            <div class="app-nav-user">
-                <span><?= $navEsc($navUser['full_name'] ?? '') ?> (<?= $navEsc($navRole) ?>)</span>
-                <form class="app-nav-logout" method="post" action="/deconnexion">
-                    <input type="hidden" name="_csrf" value="<?= $navEsc(\app\services\CsrfService::token()) ?>">
-                    <button type="submit">Déconnexion</button>
-                </form>
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="/books">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                <?php if ($navAdmin): ?><?= $navItem('/tableau-de-bord', 'Tableau de bord', 'dashboard') ?><?php endif; ?>
+                <?= $navItem('/books', 'Livres', 'books') ?>
+                <?= $navItem('/categories', 'Catégories', 'categories') ?>
+                <?= $navItem('/commandes', $navStaff ? 'Commandes' : 'Mes commandes', 'orders') ?>
+                <?php if ($navRole === 'utilisateur'): ?>
+                    <?= $navItem('/commandes/nouvelle', '+ Commander', 'orders-create') ?>
+                <?php endif; ?>
+                <?php if ($navStaff): ?>
+                    <?= $navItem('/members', 'Clients', 'members') ?>
+                    <?= $navItem('/livres/nouveau', '+ Livre', 'books-create') ?>
+                    <?= $navItem('/categories/nouvelle', '+ Catégorie', 'categories-create') ?>
+                    <?= $navItem('/adherents/nouveau', '+ Client', 'members-create') ?>
+                <?php endif; ?>
+                <?php if ($navAdmin): ?>
+                    <?= $navItem('/utilisateurs', 'Utilisateurs', 'users') ?>
+                    <?= $navItem('/corbeille', 'Corbeille', 'trash') ?>
+                <?php endif; ?>
+                <?= $navItem('/mon-profil', 'Mon profil', 'profile') ?>
             </div>
-        <?php endif; ?>
+            <?php if ($navUser !== []): ?>
+                <div class="app-nav-user">
+                    <span><?= $navEsc($navUser['full_name'] ?? '') ?> (<?= $navEsc($navRole) ?>)</span>
+                    <form class="app-nav-logout" method="post" action="/deconnexion">
+                        <input type="hidden" name="_csrf" value="<?= $navEsc(\app\services\CsrfService::token()) ?>">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            <?php endif; ?>
+        </div>
     </nav>
 </header>

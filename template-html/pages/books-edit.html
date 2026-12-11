@@ -1,0 +1,169 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier un livre — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    <a href="dashboard.html">Tableau de bord</a>
+                    <a href="books-index.html" aria-current="page" class="nav-active">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html">Commandes</a>
+                    
+                    
+                        <a href="members-index.html">Clients</a>
+                        <a href="books-create.html">+ Livre</a>
+                        <a href="categories-create.html">+ Catégorie</a>
+                        <a href="members-create.html">+ Client</a>
+                    
+                    
+                        <a href="users-index.html">Utilisateurs</a>
+                        <a href="trash.html">Corbeille</a>
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Tovo Admin (administrateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main page-narrow">
+    
+<nav aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        
+            <li>
+                
+                    <a href="books-index.html">Livres</a>
+                
+            </li>
+        
+            <li>
+                
+                    <a href="books-show.html">Clean Code</a>
+                
+            </li>
+        
+            <li>
+                
+                    <span aria-current="page">Modifier</span>
+                
+            </li>
+        
+    </ol>
+</nav>
+
+
+    <h1>Modifier le livre</h1>
+    
+
+    <form class="card" method="get" action="#" onsubmit="return false;">
+        <input type="hidden" name="_csrf" value="demo-csrf-token">
+        <div class="field">
+            <label for="title">Titre *</label>
+            <input id="title" name="title" type="text" required maxlength="200" value="Clean Code" aria-describedby="title-error">
+            
+        </div>
+        <div class="field">
+            <label for="author">Auteur *</label>
+            <input id="author" name="author" type="text" required maxlength="150" value="Robert C. Martin" aria-describedby="author-error">
+            
+        </div>
+        <div class="field">
+            <label for="category_id">Catégorie *</label>
+            <select id="category_id" name="category_id" required aria-describedby="category-error">
+                <option value="">Choisir une catégorie</option>
+                
+                
+                    <option value="1" selected>Informatique</option>
+                
+                    <option value="2">Littérature malgache</option>
+                
+                    <option value="3">Histoire</option>
+                
+                    <option value="4">Sciences</option>
+                
+            </select>
+            
+        </div>
+        <div class="field">
+            <label for="isbn">ISBN</label>
+            <input id="isbn" name="isbn" type="text" maxlength="17" value="9780132350884" aria-describedby="isbn-error">
+            
+        </div>
+        <div class="field">
+            <label for="publisher">Éditeur</label>
+            <input id="publisher" name="publisher" type="text" maxlength="150" value="Prentice Hall" aria-describedby="publisher-error">
+            
+        </div>
+        <div class="field">
+            <label for="published_year">Année de publication</label>
+            <input id="published_year" name="published_year" type="number" min="1000" max="2100" value="2008" aria-describedby="year-error">
+            
+        </div>
+        <div class="field">
+            <label for="price">Prix unitaire (Ar) *</label>
+            <input id="price" name="price" type="number" step="0.01" min="0" required value="32000" aria-describedby="price-error">
+            
+        </div>
+        <div class="field">
+            <label for="stock">Stock *</label>
+            <input id="stock" name="stock" type="number" min="0" required value="7" aria-describedby="stock-error">
+            
+        </div>
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" maxlength="2000" aria-describedby="description-error">Bonnes pratiques de conception logicielle.</textarea>
+            
+        </div>
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            <a class="btn btn-secondary" href="books-show.html">Retour au livre</a>
+        </div>
+    </form>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

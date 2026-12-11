@@ -4,12 +4,6 @@ $bcEsc = static function ($value): string {
 };
 $breadcrumbs = $breadcrumbs ?? [];
 if ($breadcrumbs !== []): ?>
-<style>
-    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .92rem; color: #52616b; }
-    .breadcrumb a { color: #075985; text-decoration: none; }
-    .breadcrumb a:hover { text-decoration: underline; }
-    .breadcrumb li + li::before { content: "›"; margin-right: .4rem; color: #7b8c98; }
-</style>
 <nav aria-label="Fil d’Ariane">
     <ol class="breadcrumb">
         <?php foreach ($breadcrumbs as $index => $item): ?>

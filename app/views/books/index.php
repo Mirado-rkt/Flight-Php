@@ -29,34 +29,27 @@ $hasFilters = $search !== '' || $categoryId !== null;
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Livres — Librairie</title>
-    <style>
-        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #192b3a; background: #f3f6f8; }
-        body { margin: 0; }
-        header { background: #153b50; color: white; padding: 1rem max(1rem, calc((100% - 1100px) / 2)); }
-        header a { color: white; margin-right: 1rem; text-decoration: none; }
-        main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
-        h1 { margin-bottom: .4rem; }
-        .toolbar, .pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.25rem 0; }
-        form.filter-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-        input, select, button, .pagination a, .reset-link { font: inherit; padding: .55rem .75rem; border: 1px solid #b7c7d1; border-radius: .45rem; }
-        button, .pagination a, .reset-link { background: white; color: #153b50; cursor: pointer; text-decoration: none; }
-        .table-wrap { overflow-x: auto; background: white; border: 1px solid #dce4e9; border-radius: .65rem; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: .85rem 1rem; border-bottom: 1px solid #e7edf0; }
-        th { background: #edf3f6; }
-        th a { color: inherit; text-decoration: none; }
-        .empty { background: white; border-radius: .65rem; padding: 1.5rem; }
-        .muted { color: #536977; }
-        @media (max-width: 600px) { main { margin-top: 1rem; } th, td { padding: .65rem; } }
-    </style>
+    <title>Livres — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="/css/design-system.css">
 </head>
 <body>
 <?php $activeNav = 'books'; require __DIR__ . '/../partials/navbar.php'; ?>
-<main>
-    <h1>Livres</h1>
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1>Livres</h1>
+            <p class="page-subtitle">Catalogue des livres disponibles à la commande.</p>
+        </div>
+        <div class="actions-row" style="margin:0;">
+            <?php if (!$canManage): ?>
+                <a class="btn btn-primary" href="/commandes/nouvelle">+ Passer une commande</a>
+            <?php else: ?>
+                <a class="btn btn-primary" href="/livres/nouveau">+ Nouveau livre</a>
+            <?php endif; ?>
+        </div>
+    </div>
+
     <?php require __DIR__ . '/../partials/flash.php'; ?>
-    <p class="muted">Catalogue des livres disponibles à la commande.</p>
 
     <div class="toolbar">
         <form id="books-filter-form" class="filter-form" method="get" action="/books" role="search">
@@ -71,17 +64,20 @@ $hasFilters = $search !== '' || $categoryId !== null;
                     <option value="<?= (int) $cat['id'] ?>"<?= (string) $categoryId === (string) $cat['id'] ? ' selected' : '' ?>><?= $escape($cat['name']) ?></option>
                 <?php endforeach; ?>
             </select>
-            <button type="submit">Chercher</button>
-            <?php if ($hasFilters): ?><a class="reset-link" href="/books">Réinitialiser</a><?php endif; ?>
+            <button type="submit" class="btn btn-secondary btn-sm">Chercher</button>
+            <?php if ($hasFilters): ?><a class="btn btn-secondary btn-sm" href="/books">Réinitialiser</a><?php endif; ?>
         </form>
-        <span class="muted"><?= (int) $total ?> livre(s)</span>
+        <span class="muted"><strong class="num"><?= (int) $total ?></strong> livre(s)</span>
     </div>
 
     <?php if ($items === []): ?>
-        <p class="empty">Aucun livre ne correspond à votre recherche ou aux filtres sélectionnés.<?php if ($hasFilters): ?> <a href="/books">Réinitialiser les filtres</a>.<?php endif; ?></p>
+        <div class="empty-state">
+            <p><strong>Aucun livre trouvé.</strong> Aucun livre ne correspond à votre recherche ou aux filtres sélectionnés.</p>
+            <?php if ($hasFilters): ?><a class="btn btn-secondary btn-sm" href="/books">Réinitialiser les filtres</a><?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table>
+            <table class="data-table table-responsive">
                 <thead>
                     <tr>
                         <th scope="col"><?= $sortLink('title', 'Titre') ?></th>
@@ -95,23 +91,27 @@ $hasFilters = $search !== '' || $categoryId !== null;
                 <tbody>
                     <?php foreach ($items as $book): ?>
                         <tr>
-                            <td><a href="/livres/<?= (int) $book['id'] ?>"><?= $escape($book['title']) ?></a></td>
-                            <td><?= $escape($book['author']) ?></td>
-                            <td><?= $escape($book['category_name']) ?></td>
-                            <td><?= number_format((float) $book['price'], 0, ',', ' ') ?> Ar</td>
-                            <?php if ($canManage): ?><td><?= (int) $book['stock'] ?></td><?php endif; ?>
-                            <td><?php if ($canManage): ?>
-                                <a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a>
-                                <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" style="display:inline-flex" onsubmit="return confirm('Archiver ce livre ?')">
-                                    <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
-                                    <button type="submit">Supprimer</button>
-                                </form>
-                            <?php else: ?>
-                                <form method="post" action="/livres/<?= (int) $book['id'] ?>/ajouter-commande" style="display:inline-flex">
-                                    <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
-                                    <button type="submit">Ajouter à la commande</button>
-                                </form>
-                            <?php endif; ?></td>
+                            <td data-label="Titre"><a href="/livres/<?= (int) $book['id'] ?>"><strong><?= $escape($book['title']) ?></strong></a></td>
+                            <td data-label="Auteur"><?= $escape($book['author']) ?></td>
+                            <td data-label="Catégorie"><?= $escape($book['category_name']) ?></td>
+                            <td data-label="Prix" class="num"><?= number_format((float) $book['price'], 0, ',', ' ') ?> Ar</td>
+                            <?php if ($canManage): ?><td data-label="Stock" class="num"><?= (int) $book['stock'] ?></td><?php endif; ?>
+                            <td data-label="Actions">
+                                <div class="table-actions">
+                                    <?php if ($canManage): ?>
+                                        <a class="btn btn-secondary btn-sm" href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier</a>
+                                        <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce livre ?')">
+                                            <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form method="post" action="/livres/<?= (int) $book['id'] ?>/ajouter-commande">
+                                            <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
+                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter à la commande</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -121,13 +121,29 @@ $hasFilters = $search !== '' || $categoryId !== null;
 
     <nav class="pagination" aria-label="Pagination des livres">
         <span>Page <?= (int) $page ?> sur <?= (int) $totalPages ?></span>
-        <span>
-            <?php if ($page > 1): ?><a href="<?= $escape($buildUrl(['page' => $page - 1])) ?>">Précédent</a><?php endif; ?>
-            <?php if ($page < $totalPages): ?><a href="<?= $escape($buildUrl(['page' => $page + 1])) ?>">Suivant</a><?php endif; ?>
-        </span>
+        <div class="pagination-links">
+            <?php if ($page > 1): ?><a href="<?= $escape($buildUrl(['page' => $page - 1])) ?>">← Précédent</a><?php endif; ?>
+            <?php if ($page < $totalPages): ?><a href="<?= $escape($buildUrl(['page' => $page + 1])) ?>">Suivant →</a><?php endif; ?>
+        </div>
     </nav>
 </main>
-    <script src="/js/form-guard.js" defer></script>
+<script>
+(function () {
+    var form = document.getElementById('books-filter-form');
+    var input = document.getElementById('q');
+    var category = document.getElementById('category_id');
+    var timer = null;
+    if (!form || !input) return;
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { form.submit(); }, 350);
+    });
+    if (category) {
+        category.addEventListener('change', function () { form.submit(); });
+    }
+})();
+</script>
+<script src="/js/nav.js" defer></script>
 <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

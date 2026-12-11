@@ -35,35 +35,24 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Commandes — Librairie</title>
-    <style>
-        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #192b3a; background: #f3f6f8; }
-        body { margin: 0; }
-        header { background: #153b50; color: white; padding: 1rem max(1rem, calc((100% - 1100px) / 2)); }
-        header a { color: white; margin-right: 1rem; text-decoration: none; }
-        main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
-        .toolbar, .pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.25rem 0; }
-        form.filter-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-        input, select, button, .pagination a, .reset-link { font: inherit; padding: .5rem .7rem; border: 1px solid #b7c7d1; border-radius: .45rem; }
-        button, .pagination a, .reset-link { background: white; color: #153b50; cursor: pointer; text-decoration: none; }
-        .table-wrap { overflow-x: auto; background: white; border: 1px solid #dce4e9; border-radius: .65rem; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: .85rem 1rem; border-bottom: 1px solid #e7edf0; }
-        th { background: #edf3f6; }
-        th a { color: inherit; text-decoration: none; }
-        .badge { display: inline-block; padding: .2rem .6rem; border-radius: 99px; background: #e0f2fe; font-size: .85rem; }
-        .badge.annulee { background: #fee2e2; color: #842d2d; }
-        .badge.traitee { background: #e6f4ec; color: #215c38; }
-        .empty { background: white; border-radius: .65rem; padding: 1.5rem; }
-        .muted { color: #536977; }
-        .success { padding: .75rem; background: #e6f4ec; color: #215c38; border-radius: 6px; }
-        .error { padding: .75rem; background: #fee2e2; color: #842d2d; border-radius: 6px; }
-    </style>
+    <title>Commandes — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="/css/design-system.css">
 </head>
 <body>
 <?php $activeNav = 'orders'; require __DIR__ . '/../partials/navbar.php'; ?>
-<main>
-    <h1><?= $isStaff ? 'Toutes les commandes' : 'Mes commandes' ?></h1>
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1><?= $isStaff ? 'Toutes les commandes' : 'Mes commandes' ?></h1>
+            <p class="page-subtitle"><?= $isStaff ? 'Suivi, validation et annulation des commandes clients.' : 'Consultez et ajustez vos commandes en attente.' ?></p>
+        </div>
+        <?php if (!$isStaff): ?>
+            <div class="actions-row" style="margin:0;">
+                <a class="btn btn-primary" href="/commandes/nouvelle">+ Nouvelle commande</a>
+            </div>
+        <?php endif; ?>
+    </div>
+
     <?php require __DIR__ . '/../partials/flash.php'; ?>
 
     <div class="toolbar">
@@ -83,17 +72,24 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
             <input id="date_from" name="date_from" type="date" value="<?= $e($filters['date_from']) ?>">
             <label for="date_to">Au</label>
             <input id="date_to" name="date_to" type="date" value="<?= $e($filters['date_to']) ?>">
-            <button type="submit">Chercher</button>
-            <?php if ($hasFilters): ?><a class="reset-link" href="/commandes">Réinitialiser</a><?php endif; ?>
+            <button type="submit" class="btn btn-secondary btn-sm">Chercher</button>
+            <?php if ($hasFilters): ?><a class="btn btn-secondary btn-sm" href="/commandes">Réinitialiser</a><?php endif; ?>
         </form>
-        <span class="muted"><?= (int) $total ?> commande(s)</span>
+        <span class="muted"><strong class="num"><?= (int) $total ?></strong> commande(s)</span>
     </div>
 
     <?php if ($orders === []): ?>
-        <p class="empty">Aucune commande ne correspond à votre recherche ou aux filtres sélectionnés.<?php if ($hasFilters): ?> <a href="/commandes">Réinitialiser les filtres</a>.<?php elseif (!$isStaff): ?> <a href="/commandes/nouvelle">Passer une commande</a>.<?php endif; ?></p>
+        <div class="empty-state">
+            <p>Aucune commande ne correspond à votre recherche ou aux filtres sélectionnés.</p>
+            <?php if ($hasFilters): ?>
+                <a class="btn btn-secondary btn-sm" href="/commandes">Réinitialiser les filtres</a>
+            <?php elseif (!$isStaff): ?>
+                <a class="btn btn-primary btn-sm" href="/commandes/nouvelle">Passer une commande</a>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table>
+            <table class="data-table table-responsive">
                 <thead>
                     <tr>
                         <th><?= $sortLink('id', '#') ?></th>
@@ -103,21 +99,20 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
                         <th>Lignes</th>
                         <th><?= $sortLink('total_amount', 'Total') ?></th>
                         <th><?= $sortLink('status', 'Statut') ?></th>
-                        <th>Détail</th><th>Actions</th>
+                        <th>Détail</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($orders as $order): ?>
                         <tr>
-                            <td>#<?= (int) $order['id'] ?></td>
-                            <td><?= $e(date('d/m/Y', strtotime($order['ordered_at']))) ?></td>
-                            <td><?= $e($order['first_name'] . ' ' . $order['last_name']) ?></td>
-                            <td><?= $e($order['user_name']) ?></td>
-                            <td><?= (int) $order['line_count'] ?></td>
-                            <td><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td>
-                            <td><span class="badge <?= $e($order['status']) ?>"><?= $e($statusLabels[$order['status']] ?? $order['status']) ?></span></td>
-                            <td><a href="/commandes/<?= (int) $order['id'] ?>">Ouvrir</a></td>
-                            <td><form method="post" action="/commandes/<?= (int) $order['id'] ?>/archiver" onsubmit="return confirm('Archiver cette commande ? Son historique sera conservé.')"><input type="hidden" name="_csrf" value="<?= $e($csrf) ?>"><button type="submit">Archiver</button></form></td>
+                            <td data-label="#" class="num"><strong>#<?= (int) $order['id'] ?></strong></td>
+                            <td data-label="Date"><?= $e(date('d/m/Y', strtotime($order['ordered_at']))) ?></td>
+                            <td data-label="Client"><?= $e($order['first_name'] . ' ' . $order['last_name']) ?></td>
+                            <td data-label="Utilisateur"><?= $e($order['user_name']) ?></td>
+                            <td data-label="Lignes" class="num"><?= (int) $order['line_count'] ?></td>
+                            <td data-label="Total" class="num"><strong><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</strong></td>
+                            <td data-label="Statut"><span class="badge <?= $e($order['status']) ?>"><?= $e($statusLabels[$order['status']] ?? $order['status']) ?></span></td>
+                            <td data-label="Détail"><a class="btn btn-secondary btn-sm" href="/commandes/<?= (int) $order['id'] ?>">Ouvrir</a></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -127,10 +122,10 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
 
     <nav class="pagination" aria-label="Pagination des commandes">
         <span>Page <?= (int) $page ?> sur <?= (int) $totalPages ?></span>
-        <span>
-            <?php if ($page > 1): ?><a href="<?= $e($buildUrl(['page' => $page - 1])) ?>">Précédent</a><?php endif; ?>
-            <?php if ($page < $totalPages): ?><a href="<?= $e($buildUrl(['page' => $page + 1])) ?>">Suivant</a><?php endif; ?>
-        </span>
+        <div class="pagination-links">
+            <?php if ($page > 1): ?><a href="<?= $e($buildUrl(['page' => $page - 1])) ?>">← Précédent</a><?php endif; ?>
+            <?php if ($page < $totalPages): ?><a href="<?= $e($buildUrl(['page' => $page + 1])) ?>">Suivant →</a><?php endif; ?>
+        </div>
     </nav>
 </main>
 <script>
@@ -149,6 +144,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
     });
 })();
 </script>
+<script src="/js/nav.js" defer></script>
 <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Charte graphique — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <style>
+        .swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; }
+        .swatch { border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-surface); }
+        .swatch-color { height: 64px; display: flex; align-items: flex-end; padding: 0.5rem 0.75rem; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; }
+        .swatch-meta { padding: 0.7rem 0.8rem; font-size: 0.88rem; }
+        .charter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="pages/books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    <a href="pages/dashboard.html">Tableau de bord</a>
+                    <a href="pages/books-index.html">Livres</a>
+                    <a href="pages/categories-index.html">Catégories</a>
+                    <a href="pages/orders-index.html">Commandes</a>
+                    
+                    
+                        <a href="pages/members-index.html">Clients</a>
+                        <a href="pages/books-create.html">+ Livre</a>
+                        <a href="pages/categories-create.html">+ Catégorie</a>
+                        <a href="pages/members-create.html">+ Client</a>
+                    
+                    
+                        <a href="pages/users-index.html">Utilisateurs</a>
+                        <a href="pages/trash.html">Corbeille</a>
+                    
+                    <a href="pages/profile.html">Mon profil</a>
+                
+                <a href="charte-graphique.html" aria-current="page" class="nav-active">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Tovo Admin (administrateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    
+<nav aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        
+            <li>
+                
+                    <a href="pages/books-index.html">Livres</a>
+                
+            </li>
+        
+            <li>
+                
+                    <span aria-current="page">Charte graphique (1 page)</span>
+                
+            </li>
+        
+    </ol>
+</nav>
+
+
+    <div class="page-header">
+        <div>
+            <h1>Charte graphique — Librairie Ny Boky</h1>
+            <p class="page-subtitle">Référentiel d’identité visuelle, composants, contrastes WCAG et ton éditorial.</p>
+        </div>
+    </div>
+
+    <section class="card" aria-labelledby="logo-section">
+        <h2 id="logo-section">1. Identité &amp; Logo</h2>
+        <div class="charter-grid">
+            <div>
+                <div style="display:inline-flex;align-items:center;gap:0.75rem;padding:1rem 1.25rem;background:var(--color-primary);color:#fff;border-radius:var(--radius-md);">
+                    <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+                    </svg>
+                    <span style="font-weight:700;font-size:1.15rem;">Librairie Ny Boky</span>
+                </div>
+                <p class="muted" style="margin-top:0.65rem;">Emblème livre ouvert + signet géométrique. Utilisé en blanc sur fond primaire <code>#153B50</code> ou en bleu primaire sur fond clair.</p>
+            </div>
+            <div>
+                <h3>Ton des messages</h3>
+                <ul style="margin:0;padding-left:1.15rem;">
+                    <li><strong>Clair et courtois :</strong> phrases courtes à la voix active (« La commande #3 a été enregistrée. »).</li>
+                    <li><strong>Orienté solution :</strong> chaque erreur explique comment corriger (« Veuillez saisir une quantité d’au moins un livre. »).</li>
+                    <li><strong>Zéro jargon technique :</strong> aucune trace SQL, pile d’appel ou code interne exposé.</li>
+                    <li><strong>Double signalisation :</strong> tout état associe icône + libellé textuel, jamais la couleur seule.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="colors-section">
+        <h2 id="colors-section">2. Couleurs (règle 60-30-10) &amp; Contrastes mesurés</h2>
+        <div class="swatch-grid">
+            <div class="swatch">
+                <div class="swatch-color" style="background:#F4F7F9;color:#132634;">#F4F7F9</div>
+                <div class="swatch-meta"><strong>Fond principal (60 %)</strong><br>Texte <code>#132634</code> · Ratio : <span class="num">14.41:1</span> (AAA)</div>
+            </div>
+            <div class="swatch">
+                <div class="swatch-color" style="background:#153B50;color:#FFFFFF;">#153B50</div>
+                <div class="swatch-meta"><strong>Couleur principale (30 %)</strong><br>Texte <code>#FFFFFF</code> · Ratio : <span class="num">11.84:1</span> (AAA)</div>
+            </div>
+            <div class="swatch">
+                <div class="swatch-color" style="background:#0B6E75;color:#FFFFFF;">#0B6E75</div>
+                <div class="swatch-meta"><strong>Couleur d’accent (10 %)</strong><br>Texte <code>#FFFFFF</code> · Ratio : <span class="num">6.00:1</span> (AA+)</div>
+            </div>
+            <div class="swatch">
+                <div class="swatch-color" style="background:#A11616;color:#FFFFFF;">#A11616</div>
+                <div class="swatch-meta"><strong>Action destructive</strong><br>Texte <code>#FFFFFF</code> · Ratio : <span class="num">7.95:1</span> (AAA)</div>
+            </div>
+        </div>
+        <p class="muted" style="margin-top:0.85rem;">Texte secondaire <code>#475B69</code> sur carte <code>#FFFFFF</code> : <strong class="num">7.07:1</strong>. Messages succès (<code>#175230</code> / <code>#E8F5EE</code>) : <strong class="num">8.19:1</strong> · erreur (<code>#9B1C1C</code> / <code>#FEF2F2</code>) : <strong class="num">7.45:1</strong>.</p>
+    </section>
+
+    <section class="card" aria-labelledby="components-section">
+        <h2 id="components-section">3. Composants cohérents</h2>
+        <h3>Trois niveaux de boutons maximum</h3>
+        <div class="actions-row">
+            <button type="button" class="btn btn-primary">1. Action principale</button>
+            <button type="button" class="btn btn-secondary">2. Action secondaire</button>
+            <button type="button" class="btn btn-danger">3. Action destructive</button>
+        </div>
+
+        <h3>Typographie &amp; États de message</h3>
+        <p>Titres et interface : <strong>Plus Jakarta Sans</strong> · Prix, quantités et dates : <span class="num">IBM Plex Mono (tabular-nums)</span>.</p>
+        <p class="flash-msg flash-success" role="status"><span aria-hidden="true">✓</span><span><strong>Succès :</strong> La commande #3 a été enregistrée.</span></p>
+        <p class="flash-msg flash-error" role="alert"><span aria-hidden="true">⚠</span><span><strong>Erreur :</strong> Stock insuffisant pour cet exemplaire.</span></p>
+
+        <h3>Tableau homogène &amp; statuts explicites</h3>
+        <div class="table-wrap">
+            <table class="data-table table-responsive">
+                <thead><tr><th>Commande</th><th>Date</th><th>Total</th><th>Statut</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Commande"><span class="num">#3</span></td>
+                        <td data-label="Date"><span class="num">08/12/2026</span></td>
+                        <td data-label="Total"><span class="num">22 000 Ar</span></td>
+                        <td data-label="Statut"><span class="status-tag info">● Envoyée</span></td>
+                    </tr>
+                    <tr>
+                        <td data-label="Commande"><span class="num">#1</span></td>
+                        <td data-label="Date"><span class="num">02/12/2026</span></td>
+                        <td data-label="Total"><span class="num">70 000 Ar</span></td>
+                        <td data-label="Statut"><span class="status-tag success">✓ Traitée</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script src="js/nav.js" defer></script>
+</body>
+</html>

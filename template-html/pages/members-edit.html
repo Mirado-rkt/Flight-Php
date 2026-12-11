@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier un client — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    <a href="dashboard.html">Tableau de bord</a>
+                    <a href="books-index.html">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html">Commandes</a>
+                    
+                    
+                        <a href="members-index.html" aria-current="page" class="nav-active">Clients</a>
+                        <a href="books-create.html">+ Livre</a>
+                        <a href="categories-create.html">+ Catégorie</a>
+                        <a href="members-create.html">+ Client</a>
+                    
+                    
+                        <a href="users-index.html">Utilisateurs</a>
+                        <a href="trash.html">Corbeille</a>
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Tovo Admin (administrateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main page-narrow">
+    
+<nav aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        
+            <li>
+                
+                    <a href="members-index.html">Clients</a>
+                
+            </li>
+        
+            <li>
+                
+                    <a href="members-show.html">Aina Rakoto</a>
+                
+            </li>
+        
+            <li>
+                
+                    <span aria-current="page">Modifier</span>
+                
+            </li>
+        
+    </ol>
+</nav>
+
+
+    <h1>Modifier le client</h1>
+    
+
+    <form class="card" method="get" action="#" onsubmit="return false;">
+        <input type="hidden" name="_csrf" value="demo-csrf-token">
+        
+            <div class="field">
+                <label for="first_name">Prénom *</label>
+                <input id="first_name" name="first_name" type="text" maxlength="100" required value="Aina">
+                
+            </div>
+        
+            <div class="field">
+                <label for="last_name">Nom *</label>
+                <input id="last_name" name="last_name" type="text" maxlength="100" required value="Rakoto">
+                
+            </div>
+        
+            <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input id="email" name="email" type="email" maxlength="254"  value="aina.utilisateur@bibliotheque.test">
+                
+            </div>
+        
+            <div class="field">
+                <label for="phone">Téléphone</label>
+                <input id="phone" name="phone" type="tel" maxlength="30"  value="+261 34 11 223 34">
+                
+            </div>
+        
+        <div class="field">
+            <label for="address">Adresse</label>
+            <textarea id="address" name="address" maxlength="500">Lot II M 45 Antananarivo</textarea>
+            
+        </div>
+        <div class="field">
+            <label for="registered_on">Date d’inscription *</label>
+            <input id="registered_on" name="registered_on" type="date" required value="2026-10-05">
+            
+        </div>
+        <div class="field">
+            <label for="is_active">Statut *</label>
+            <select id="is_active" name="is_active" required>
+                <option value="1" selected>Actif</option>
+                <option value="0">Inactif</option>
+            </select>
+            
+        </div>
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            <a class="btn btn-secondary" href="members-show.html">Retour à la fiche</a>
+        </div>
+    </form>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

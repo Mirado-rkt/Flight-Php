@@ -27,36 +27,23 @@ $hasFilters = $search !== '' || $statusFilter !== null;
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Clients — Librairie</title>
-    <style>
-        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #192b3a; background: #f3f6f8; }
-        body { margin: 0; }
-        header { background: #153b50; color: white; padding: 1rem max(1rem, calc((100% - 1100px) / 2)); }
-        header a { color: white; margin-right: 1rem; text-decoration: none; }
-        main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
-        h1 { margin-bottom: .4rem; }
-        .toolbar, .pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.25rem 0; }
-        form.filter-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-        input, select, button, .pagination a, .reset-link { font: inherit; padding: .55rem .75rem; border: 1px solid #b7c7d1; border-radius: .45rem; }
-        button, .pagination a, .reset-link { background: white; color: #153b50; cursor: pointer; text-decoration: none; }
-        .table-wrap { overflow-x: auto; background: white; border: 1px solid #dce4e9; border-radius: .65rem; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: .85rem 1rem; border-bottom: 1px solid #e7edf0; }
-        th { background: #edf3f6; }
-        th a { color: inherit; text-decoration: none; }
-        .empty { background: white; border-radius: .65rem; padding: 1.5rem; }
-        .muted { color: #536977; }
-        .status { display: inline-block; padding: .2rem .55rem; border-radius: 1rem; background: #e6f4ec; color: #215c38; }
-        .status.inactive { background: #fceaea; color: #842d2d; }
-        @media (max-width: 600px) { main { margin-top: 1rem; } th, td { padding: .65rem; } }
-    </style>
+    <title>Clients — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="/css/design-system.css">
 </head>
 <body>
 <?php $activeNav = 'members'; require __DIR__ . '/../partials/navbar.php'; ?>
-<main>
-    <h1>Clients</h1>
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1>Clients</h1>
+            <p class="page-subtitle">Liste des clients enregistrés.</p>
+        </div>
+        <div class="actions-row" style="margin:0;">
+            <a class="btn btn-primary" href="/adherents/nouveau">+ Créer un client</a>
+        </div>
+    </div>
+
     <?php require __DIR__ . '/../partials/flash.php'; ?>
-    <p class="muted">Liste des clients enregistrés.</p>
 
     <div class="toolbar">
         <form id="members-filter-form" class="filter-form" method="get" action="/members" role="search">
@@ -70,18 +57,20 @@ $hasFilters = $search !== '' || $statusFilter !== null;
                 <option value="1"<?= $statusFilter === 1 ? ' selected' : '' ?>>Actif</option>
                 <option value="0"<?= $statusFilter === 0 ? ' selected' : '' ?>>Inactif</option>
             </select>
-            <button type="submit">Chercher</button>
-            <?php if ($hasFilters): ?><a class="reset-link" href="/members">Réinitialiser</a><?php endif; ?>
+            <button type="submit" class="btn btn-secondary btn-sm">Chercher</button>
+            <?php if ($hasFilters): ?><a class="btn btn-secondary btn-sm" href="/members">Réinitialiser</a><?php endif; ?>
         </form>
-        <span class="muted"><?= (int) $total ?> client(s)</span>
-        <a href="/adherents/nouveau">Créer un client</a>
+        <span class="muted"><strong class="num"><?= (int) $total ?></strong> client(s)</span>
     </div>
 
     <?php if ($items === []): ?>
-        <p class="empty">Aucun client ne correspond à votre recherche ou au filtre sélectionné.<?php if ($hasFilters): ?> <a href="/members">Réinitialiser les filtres</a>.<?php endif; ?></p>
+        <div class="empty-state">
+            <p>Aucun client ne correspond à votre recherche ou au filtre sélectionné.</p>
+            <?php if ($hasFilters): ?><a class="btn btn-secondary btn-sm" href="/members">Réinitialiser les filtres</a><?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table>
+            <table class="data-table table-responsive">
                 <thead>
                     <tr>
                         <th scope="col"><?= $sortLink('last_name', 'Nom') ?></th>
@@ -95,16 +84,19 @@ $hasFilters = $search !== '' || $statusFilter !== null;
                 <tbody>
                     <?php foreach ($items as $member): ?>
                         <tr>
-                            <td><a href="/adherents/<?= (int) $member['id'] ?>"><?= $escape($member['first_name'] . ' ' . $member['last_name']) ?></a></td>
-                            <td><?= $escape($member['email'] ?: '—') ?></td>
-                            <td><?= $escape($member['phone'] ?: '—') ?></td>
-                            <td><?= $escape($member['registered_on']) ?></td>
-                            <td><span class="status<?= (int) $member['is_active'] === 1 ? '' : ' inactive' ?>"><?= (int) $member['is_active'] === 1 ? 'Actif' : 'Inactif' ?></span></td>
-                            <td><a href="/adherents/<?= (int) $member['id'] ?>/modifier">Modifier</a>
-                                <form method="post" action="/adherents/<?= (int) $member['id'] ?>/supprimer" style="display:inline-flex" onsubmit="return confirm('Archiver ce client ? Son historique de commandes sera conservé.')">
-                                    <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
-                                    <button type="submit">Supprimer</button>
-                                </form>
+                            <td data-label="Nom"><a href="/adherents/<?= (int) $member['id'] ?>"><strong><?= $escape($member['first_name'] . ' ' . $member['last_name']) ?></strong></a></td>
+                            <td data-label="E-mail"><?= $escape($member['email'] ?: '—') ?></td>
+                            <td data-label="Téléphone" class="num"><?= $escape($member['phone'] ?: '—') ?></td>
+                            <td data-label="Inscription" class="num"><?= $escape($member['registered_on']) ?></td>
+                            <td data-label="Statut"><span class="badge <?= (int) $member['is_active'] === 1 ? 'badge-success' : 'badge-danger' ?>"><?= (int) $member['is_active'] === 1 ? 'Actif' : 'Inactif' ?></span></td>
+                            <td data-label="Actions">
+                                <div class="table-actions">
+                                    <a class="btn btn-secondary btn-sm" href="/adherents/<?= (int) $member['id'] ?>/modifier">Modifier</a>
+                                    <form method="post" action="/adherents/<?= (int) $member['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce client ? Son historique de commandes sera conservé.')">
+                                        <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -115,12 +107,29 @@ $hasFilters = $search !== '' || $statusFilter !== null;
 
     <nav class="pagination" aria-label="Pagination des clients">
         <span>Page <?= (int) $page ?> sur <?= (int) $totalPages ?></span>
-        <span>
-            <?php if ($page > 1): ?><a href="<?= $escape($buildUrl(['page' => $page - 1])) ?>">Précédent</a><?php endif; ?>
-            <?php if ($page < $totalPages): ?><a href="<?= $escape($buildUrl(['page' => $page + 1])) ?>">Suivant</a><?php endif; ?>
-        </span>
+        <div class="pagination-links">
+            <?php if ($page > 1): ?><a href="<?= $escape($buildUrl(['page' => $page - 1])) ?>">← Précédent</a><?php endif; ?>
+            <?php if ($page < $totalPages): ?><a href="<?= $escape($buildUrl(['page' => $page + 1])) ?>">Suivant →</a><?php endif; ?>
+        </div>
     </nav>
 </main>
-    <script src="/js/form-guard.js" defer></script>
+<script>
+(function () {
+    var form = document.getElementById('members-filter-form');
+    var input = document.getElementById('q');
+    var status = document.getElementById('status');
+    var timer = null;
+    if (!form || !input) return;
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { form.submit(); }, 350);
+    });
+    if (status) {
+        status.addEventListener('change', function () { form.submit(); });
+    }
+})();
+</script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/form-guard.js" defer></script>
 </body>
 </html>
