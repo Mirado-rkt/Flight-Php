@@ -18,8 +18,9 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
     </style>
 </head>
 <body>
+<?php $activeNav = 'books'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <a class="back" href="/books">← Retour à la liste des livres</a>
+    <?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => $book['title']]]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1><?= $e($book['title']) ?></h1>
     <div class="actions">
         <?php if (!$canManage): ?>
@@ -36,8 +37,7 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
             </form>
         <?php endif; ?>
     </div>
-    <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
-    <?php if (!empty($error)): ?><p role="alert"><?= $e($error) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
 
     <section class="card" aria-labelledby="book-info">
         <h2 id="book-info">Informations du livre</h2>

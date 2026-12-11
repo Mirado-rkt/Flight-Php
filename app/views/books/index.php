@@ -52,28 +52,10 @@ $hasFilters = $search !== '' || $categoryId !== null;
     </style>
 </head>
 <body>
-<header>
-    <nav aria-label="Navigation principale">
-        <a href="/books" aria-current="page">Livres</a>
-        <a href="/categories">Catégories</a>
-        <a href="/commandes">Commandes</a>
-        <a href="/mon-profil">Mon profil</a>
-        <?php if (!$canManage): ?><a href="/commandes/nouvelle">+ Commander</a><?php endif; ?>
-        <?php if ($canManage): ?>
-            <a href="/members">Clients</a>
-            <a href="/livres/nouveau">+ Livre</a>
-            <a href="/categories/nouvelle">+ Catégorie</a>
-        <?php endif; ?>
-        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
-        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
-        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/utilisateurs">Utilisateurs</a><?php endif; ?>
-        <span><?= $escape($_SESSION['user']['full_name'] ?? '') ?> (<?= $escape($_SESSION['user']['role'] ?? '') ?>)</span>
-        <form method="post" action="/deconnexion" style="display:inline-flex"><input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>"><button type="submit">Déconnexion</button></form>
-    </nav>
-</header>
+<?php $activeNav = 'books'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
     <h1>Livres</h1>
-    <?php if (!empty($success)): ?><p role="status"><?= $escape($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <p class="muted">Catalogue des livres disponibles à la commande.</p>
 
     <div class="toolbar">
@@ -146,5 +128,6 @@ $hasFilters = $search !== '' || $categoryId !== null;
     </nav>
 </main>
     <script src="/js/form-guard.js" defer></script>
+<script src="/js/form-guard.js" defer></script>
 </body>
 </html>

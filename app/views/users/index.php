@@ -14,10 +14,10 @@ $e = static function ($value): string {
     </style>
 </head>
 <body>
-<header><nav><a href="/tableau-de-bord">Tableau de bord</a><a href="/books">Livres</a><a href="/utilisateurs" aria-current="page">Utilisateurs</a><a href="/corbeille">Corbeille</a><a href="/mon-profil">Mon profil</a></nav></header>
+<?php $activeNav = 'users'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
     <h1>Utilisateurs</h1>
-    <?php if (!empty($success)): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <?php if ($users === []): ?>
         <p class="card">Aucun utilisateur enregistré.</p>
     <?php else: ?>

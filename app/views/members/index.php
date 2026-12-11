@@ -52,22 +52,10 @@ $hasFilters = $search !== '' || $statusFilter !== null;
     </style>
 </head>
 <body>
-<header>
-    <nav aria-label="Navigation principale">
-        <a href="/books">Livres</a>
-        <a href="/categories">Catégories</a>
-        <a href="/commandes">Commandes</a>
-        <a href="/mon-profil">Mon profil</a>
-        <a href="/members" aria-current="page">Clients</a>
-        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
-        <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
-        <a href="/livres/nouveau">+ Livre</a>
-        <a href="/categories/nouvelle">+ Catégorie</a>
-    </nav>
-</header>
+<?php $activeNav = 'members'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
     <h1>Clients</h1>
-    <?php if (!empty($success)): ?><p role="status"><?= $escape($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <p class="muted">Liste des clients enregistrés.</p>
 
     <div class="toolbar">

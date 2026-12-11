@@ -20,12 +20,11 @@ $activeCategoryIds = array_map(static function (array $category): string {
     </style>
 </head>
 <body>
+<?php $activeNav = 'books'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <nav class="links" aria-label="Navigation">
-        <a href="/livres/<?= (int) $book['id'] ?>">Retour à la fiche</a><a href="/books">Catalogue</a>
-    </nav>
+    <?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => $book['title'], 'url' => '/livres/' . (int) $book['id']], ['label' => 'Modifier']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Modifier le livre</h1>
-    <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form class="card" method="post" action="/livres/<?= (int) $book['id'] ?>">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">

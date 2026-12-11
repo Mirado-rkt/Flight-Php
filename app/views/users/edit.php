@@ -16,10 +16,11 @@ $errors = $errors ?? [];
     </style>
 </head>
 <body>
+<?php $activeNav = 'users'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <nav class="links" aria-label="Navigation"><a href="/books">Retour au catalogue</a></nav>
+    <?php $breadcrumbs = [['label' => 'Utilisateurs', 'url' => '/utilisateurs'], ['label' => $user['full_name'] ?? 'Utilisateur'], ['label' => 'Modifier']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Modifier l’utilisateur</h1>
-    <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form class="card" method="post" action="/utilisateurs/<?= (int) $user['id'] ?>">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">

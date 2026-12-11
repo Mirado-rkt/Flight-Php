@@ -13,7 +13,7 @@ $money = static function (float $amount): string { return number_format($amount,
     </style>
 </head>
 <body>
-<header><nav aria-label="Navigation principale"><a href="/tableau-de-bord" aria-current="page">Tableau de bord</a><a href="/books">Livres</a><a href="/categories">Catégories</a><a href="/commandes">Commandes</a><a href="/members">Clients</a><a href="/utilisateurs">Utilisateurs</a><a href="/corbeille">Corbeille</a><a href="/mon-profil">Mon profil</a></nav></header>
+<?php $activeNav = 'dashboard'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
     <h1>Tableau de bord</h1>
     <form class="toolbar" method="get" action="/tableau-de-bord">

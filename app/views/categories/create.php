@@ -16,12 +16,11 @@ $errors = $errors ?? [];
     </style>
 </head>
 <body>
+<?php $activeNav = 'categories-create'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <nav class="links" aria-label="Navigation">
-        <a href="/books">Catalogue</a><a href="/categories">Catégories</a><a href="/livres/nouveau">Créer un livre</a><a href="/commandes">Commandes</a>
-    </nav>
+    <?php $breadcrumbs = [['label' => 'Catégories', 'url' => '/categories'], ['label' => 'Créer une catégorie']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Créer une catégorie</h1>
-    <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form class="card" method="post" action="/categories">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">

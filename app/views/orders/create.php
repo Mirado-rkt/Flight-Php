@@ -17,12 +17,11 @@ $quantities = $data['quantities'] ?? [];
     </style>
 </head>
 <body>
+<?php $activeNav = 'orders-create'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <nav class="links" aria-label="Navigation">
-        <a href="/commandes">← Retour aux commandes</a>
-        <a href="/books">Catalogue des livres</a>
-    </nav>
+    <?php $breadcrumbs = [['label' => 'Mes commandes', 'url' => '/commandes'], ['label' => 'Passer une commande']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Passer une commande</h1>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form class="card" method="post" action="/commandes">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
 

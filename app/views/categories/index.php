@@ -24,26 +24,12 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
     </style>
 </head>
 <body>
-<header>
-    <nav aria-label="Navigation principale">
-        <a href="/books">Livres</a>
-        <a href="/categories" aria-current="page">Catégories</a>
-        <a href="/commandes">Commandes</a>
-        <a href="/mon-profil">Mon profil</a>
-        <?php if (!$canManage): ?><a href="/commandes/nouvelle">+ Commander</a><?php endif; ?>
-        <?php if ($canManage): ?>
-            <a href="/members">Clients</a>
-            <a href="/categories/nouvelle">+ Catégorie</a>
-            <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
-            <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
-        <?php endif; ?>
-    </nav>
-</header>
+<?php $activeNav = 'categories'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
     <h1>Catégories</h1>
-    <?php if (!empty($success)): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <?php if ($categories === []): ?>
-        <p>Aucune catégorie enregistrée.</p>
+        <p>Aucune catégorie enregistrée.<?php if ($canManage): ?> <a href="/categories/nouvelle">Créer la première catégorie</a>.<?php endif; ?></p>
     <?php else: ?>
         <div class="table-wrap">
             <table>

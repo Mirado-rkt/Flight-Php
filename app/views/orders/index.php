@@ -61,23 +61,10 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
     </style>
 </head>
 <body>
-<header>
-    <nav aria-label="Navigation principale">
-        <a href="/books">Livres</a>
-        <a href="/categories">Catégories</a>
-        <a href="/commandes" aria-current="page">Commandes</a>
-        <a href="/mon-profil">Mon profil</a>
-        <?php if (!$isStaff): ?><a href="/commandes/nouvelle">+ Nouvelle commande</a><?php endif; ?>
-        <?php if ($isStaff): ?><a href="/members">Clients</a><?php endif; ?>
-        <?php if (($user['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
-        <?php if (($user['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
-        <span><?= $e($user['full_name'] ?? '') ?> (<?= $e($user['role'] ?? '') ?>)</span>
-    </nav>
-</header>
+<?php $activeNav = 'orders'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
     <h1><?= $isStaff ? 'Toutes les commandes' : 'Mes commandes' ?></h1>
-    <?php if (!empty($success)): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
-    <?php if (!empty($error)): ?><p class="error" role="alert"><?= $e($error) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
 
     <div class="toolbar">
         <form id="orders-filter-form" class="filter-form" method="get" action="/commandes" role="search">

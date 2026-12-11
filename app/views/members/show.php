@@ -17,10 +17,11 @@ $date = static function ($value) use ($e): string {
     </style>
 </head>
 <body>
+<?php $activeNav = 'members'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <a class="back" href="/members">← Retour à la liste des adhérents</a>
+    <?php $breadcrumbs = [['label' => 'Clients', 'url' => '/members'], ['label' => $member['first_name'] . ' ' . $member['last_name']]]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1><?= $e($member['first_name'] . ' ' . $member['last_name']) ?></h1>
-    <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <p><a href="/adherents/<?= (int) $member['id'] ?>/modifier">Modifier la fiche</a></p>
     <form method="post" action="/adherents/<?= (int) $member['id'] ?>/supprimer" onsubmit="return confirm('Archiver cet adhérent ? Son historique d’emprunts sera conservé.')">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">

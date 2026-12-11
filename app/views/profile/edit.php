@@ -6,9 +6,12 @@ $errors = $errors ?? [];
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mon profil — Bibliothèque</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;color:#17212b;background:#f4f7f9;margin:0}header{background:#153b50;color:#fff;padding:1rem max(1rem,calc((100% - 800px)/2))}header a{color:#fff;margin-right:1rem}main{max-width:800px;margin:2rem auto;padding:0 1rem}.card{background:#fff;border:1px solid #dbe3e8;border-radius:12px;padding:1.25rem;margin:1rem 0}.field{margin:1rem 0}label{display:block;font-weight:600;margin-bottom:.3rem}input,button{box-sizing:border-box;font:inherit;padding:.65rem;border:1px solid #aebdc6;border-radius:6px}input{width:100%}button{background:#075985;color:#fff;border:0;cursor:pointer}.error{display:block;color:#a11616}.success{padding:.75rem;background:#e6f4ec;color:#215c38;border-radius:6px}.muted{color:#52616b}</style></head>
-<body><header><nav><a href="/books">Catalogue</a><a href="/commandes">Commandes</a><a href="/mon-profil" aria-current="page">Mon profil</a></nav></header><main>
+<body>
+<?php $activeNav = 'profile'; require __DIR__ . '/../partials/navbar.php'; ?>
+<main>
+<?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => 'Mon profil']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
 <h1>Mon profil</h1>
-<?php if (!empty($success)): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+<?php require __DIR__ . '/../partials/flash.php'; ?>
 <form class="card" method="post" action="/mon-profil">
     <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
     <div class="field"><label for="full_name">Nom complet</label><input id="full_name" name="full_name" required maxlength="150" value="<?= $e($data['full_name'] ?? '') ?>"><?php if (isset($errors['full_name'])): ?><small class="error"><?= $e($errors['full_name']) ?></small><?php endif; ?></div>

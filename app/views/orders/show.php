@@ -21,11 +21,11 @@ $canModify = $isSent && !$isStaff && (int) $order['user_id'] === (int) ($user['i
     </style>
 </head>
 <body>
+<?php $activeNav = 'orders'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <a href="/commandes">← Retour aux commandes</a>
+    <?php $breadcrumbs = [['label' => $isStaff ? 'Commandes' : 'Mes commandes', 'url' => '/commandes'], ['label' => 'Commande #' . (int) $order['id']]]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Commande #<?= (int) $order['id'] ?></h1>
-    <?php if (!empty($success)): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
-    <?php if (!empty($error)): ?><p class="error" role="alert"><?= $e($error) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
 
     <section class="card">
         <h2>Informations générales</h2>
