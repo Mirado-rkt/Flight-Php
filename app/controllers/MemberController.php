@@ -119,11 +119,18 @@ class MemberController
         $request = Flight::request();
         $search = $request->query->q;
         $page = filter_var($request->query->page, FILTER_VALIDATE_INT);
+        $statusRaw = $request->query->status;
+        $isActive = ($statusRaw === '0' || $statusRaw === '1') ? (int) $statusRaw : null;
+        $sort = $request->query->sort;
+        $dir = $request->query->dir;
 
         $service = new MemberService(new MemberModel(Flight::db()));
         $data = $service->listMembers(
             is_string($search) ? $search : '',
-            $page !== false && $page !== null ? $page : 1
+            $page !== false && $page !== null ? $page : 1,
+            $isActive,
+            is_string($sort) ? $sort : 'last_name',
+            is_string($dir) ? $dir : 'asc'
         );
 
         $data['success'] = Flash::pull('success');

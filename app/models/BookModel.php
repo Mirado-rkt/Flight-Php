@@ -10,21 +10,48 @@ class BookModel extends BaseModel
     protected array $fillable = ['category_id', 'title', 'author', 'isbn', 'publisher', 'published_year', 'price', 'stock', 'description'];
     protected bool $usesSoftDeletes = true;
 
-    /** Catalogue avec catégorie, prix et stock. */
-    public function catalogue(string $term = '', int $limit = 10, int $offset = 0): array
-    {
+    /** Catalogue avec catégorie, prix, stock, filtre catégorie et tri serveur. */
+    public function catalogue(
+        string $term = '',
+        ?int $categoryId = null,
+        string $sort = 'title',
+        string $dir = 'asc',
+        int $limit = 10,
+        int $offset = 0
+    ): array {
         $limit = max(1, min($limit, 500));
         $offset = max(0, $offset);
+
+        $sortMap = [
+            'title' => 'b.title',
+            'author' => 'b.author',
+            'category' => 'c.name',
+            'price' => 'b.price',
+            'stock' => 'b.stock',
+        ];
+        $orderColumn = $sortMap[$sort] ?? 'b.title';
+        $direction = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $where = 'b.deleted_at IS NULL AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)';
+        $params = [
+            'title' => '%' . $term . '%',
+            'author' => '%' . $term . '%',
+            'isbn' => '%' . $term . '%',
+        ];
+        if ($categoryId !== null && $categoryId > 0) {
+            $where .= ' AND b.category_id = :category_id';
+            $params['category_id'] = $categoryId;
+        }
+
         $statement = $this->db->prepare(
-            'SELECT b.*, c.name AS category_name
+            "SELECT b.*, c.name AS category_name
              FROM books b
              JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
-             WHERE b.deleted_at IS NULL
-               AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)
-             ORDER BY b.title LIMIT ' . $limit . ' OFFSET ' . $offset
+             WHERE {$where}
+             ORDER BY {$orderColumn} {$direction}, b.id ASC
+             LIMIT {$limit} OFFSET {$offset}"
         );
-        $like = '%' . $term . '%';
-        $statement->execute(['title' => $like, 'author' => $like, 'isbn' => $like]);
+        $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -93,17 +120,26 @@ class BookModel extends BaseModel
         $statement->execute(['qty' => $quantity, 'id' => $bookId]);
     }
 
-    public function countInCatalogue(string $term = ''): int
+    public function countInCatalogue(string $term = '', ?int $categoryId = null): int
     {
+        $where = 'b.deleted_at IS NULL AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)';
+        $params = [
+            'title' => '%' . $term . '%',
+            'author' => '%' . $term . '%',
+            'isbn' => '%' . $term . '%',
+        ];
+        if ($categoryId !== null && $categoryId > 0) {
+            $where .= ' AND b.category_id = :category_id';
+            $params['category_id'] = $categoryId;
+        }
+
         $statement = $this->db->prepare(
-            'SELECT COUNT(*)
+            "SELECT COUNT(*)
              FROM books b
              JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
-             WHERE b.deleted_at IS NULL
-               AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)'
+             WHERE {$where}"
         );
-        $like = '%' . $term . '%';
-        $statement->execute(['title' => $like, 'author' => $like, 'isbn' => $like]);
+        $statement->execute($params);
 
         return (int) $statement->fetchColumn();
     }

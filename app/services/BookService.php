@@ -18,17 +18,30 @@ class BookService
         $this->categories = $categories;
     }
 
-    /** Prépare les livres, le nombre de pages et l'état de pagination. */
-    public function listBooks(string $search = '', int $page = 1): array
-    {
+    /** Prépare les livres, filtres, tri serveur et pagination. */
+    public function listBooks(
+        string $search = '',
+        int $page = 1,
+        ?int $categoryId = null,
+        string $sort = 'title',
+        string $dir = 'asc'
+    ): array {
         $search = trim($search);
-        $total = $this->books->countInCatalogue($search);
+        $allowedSorts = ['title', 'author', 'category', 'price', 'stock'];
+        $sort = in_array($sort, $allowedSorts, true) ? $sort : 'title';
+        $dir = strtolower($dir) === 'desc' ? 'desc' : 'asc';
+        $categoryId = ($categoryId !== null && $categoryId > 0) ? $categoryId : null;
+
+        $total = $this->books->countInCatalogue($search, $categoryId);
         $totalPages = max(1, (int) ceil($total / $this->pageSize));
         $page = max(1, min($page, $totalPages));
 
         return [
-            'items' => $this->books->catalogue($search, $this->pageSize, ($page - 1) * $this->pageSize),
+            'items' => $this->books->catalogue($search, $categoryId, $sort, $dir, $this->pageSize, ($page - 1) * $this->pageSize),
             'search' => $search,
+            'categoryId' => $categoryId,
+            'sort' => $sort,
+            'dir' => $dir,
             'page' => $page,
             'pageSize' => $this->pageSize,
             'total' => $total,

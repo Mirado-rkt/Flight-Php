@@ -64,19 +64,42 @@ class MemberModel extends BaseModel
         return $this->findById($memberId);
     }
 
-    /** Recherche par nom, prénom, adresse e-mail ou téléphone. */
-    public function search(string $term = '', int $limit = 10, int $offset = 0): array
-    {
+    /** Recherche par nom, prénom, adresse e-mail ou téléphone, avec filtre statut et tri serveur. */
+    public function search(
+        string $term = '',
+        ?int $isActive = null,
+        string $sort = 'last_name',
+        string $dir = 'asc',
+        int $limit = 10,
+        int $offset = 0
+    ): array {
         $limit = max(1, min($limit, 500));
         $offset = max(0, $offset);
-        $statement = $this->db->prepare(
-            'SELECT * FROM members
-             WHERE deleted_at IS NULL
-               AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)
-             ORDER BY last_name, first_name LIMIT ' . $limit . ' OFFSET ' . $offset
-        );
+
+        $sortMap = [
+            'last_name' => 'last_name',
+            'email' => 'email',
+            'registered_on' => 'registered_on',
+            'is_active' => 'is_active',
+        ];
+        $orderColumn = $sortMap[$sort] ?? 'last_name';
+        $direction = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $where = 'deleted_at IS NULL AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)';
         $like = '%' . $term . '%';
-        $statement->execute(['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like]);
+        $params = ['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like];
+        if ($isActive !== null) {
+            $where .= ' AND is_active = :is_active';
+            $params['is_active'] = $isActive;
+        }
+
+        $statement = $this->db->prepare(
+            "SELECT * FROM members
+             WHERE {$where}
+             ORDER BY {$orderColumn} {$direction}, first_name ASC
+             LIMIT {$limit} OFFSET {$offset}"
+        );
+        $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -98,15 +121,18 @@ class MemberModel extends BaseModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function countSearchResults(string $term = ''): int
+    public function countSearchResults(string $term = '', ?int $isActive = null): int
     {
-        $statement = $this->db->prepare(
-            'SELECT COUNT(*) FROM members
-             WHERE deleted_at IS NULL
-               AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)'
-        );
+        $where = 'deleted_at IS NULL AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)';
         $like = '%' . $term . '%';
-        $statement->execute(['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like]);
+        $params = ['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like];
+        if ($isActive !== null) {
+            $where .= ' AND is_active = :is_active';
+            $params['is_active'] = $isActive;
+        }
+
+        $statement = $this->db->prepare("SELECT COUNT(*) FROM members WHERE {$where}");
+        $statement->execute($params);
 
         return (int) $statement->fetchColumn();
     }

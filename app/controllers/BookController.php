@@ -136,12 +136,20 @@ class BookController
         $request = Flight::request();
         $search = $request->query->q;
         $page = filter_var($request->query->page, FILTER_VALIDATE_INT);
+        $categoryId = filter_var($request->query->category_id, FILTER_VALIDATE_INT);
+        $sort = $request->query->sort;
+        $dir = $request->query->dir;
 
-        $service = new BookService(new BookModel(Flight::db()));
+        $db = Flight::db();
+        $service = new BookService(new BookModel($db));
         $data = $service->listBooks(
             is_string($search) ? $search : '',
-            $page !== false && $page !== null ? $page : 1
+            $page !== false && $page !== null ? $page : 1,
+            $categoryId !== false && $categoryId !== null ? (int) $categoryId : null,
+            is_string($sort) ? $sort : 'title',
+            is_string($dir) ? $dir : 'asc'
         );
+        $data['categories'] = (new CategoryModel($db))->allActive();
         $data['success'] = Flash::pull('success');
 
         Flight::render('books/index', $data);

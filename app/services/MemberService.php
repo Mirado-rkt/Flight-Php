@@ -15,17 +15,30 @@ class MemberService
         $this->pageSize = max(1, min($pageSize, 50));
     }
 
-    /** Prépare les adhérents, le nombre de pages et l'état de pagination. */
-    public function listMembers(string $search = '', int $page = 1): array
-    {
+    /** Prépare les clients, filtres, tri serveur et pagination. */
+    public function listMembers(
+        string $search = '',
+        int $page = 1,
+        ?int $isActive = null,
+        string $sort = 'last_name',
+        string $dir = 'asc'
+    ): array {
         $search = trim($search);
-        $total = $this->members->countSearchResults($search);
+        $allowedSorts = ['last_name', 'email', 'registered_on', 'is_active'];
+        $sort = in_array($sort, $allowedSorts, true) ? $sort : 'last_name';
+        $dir = strtolower($dir) === 'desc' ? 'desc' : 'asc';
+        $isActive = ($isActive === 0 || $isActive === 1) ? $isActive : null;
+
+        $total = $this->members->countSearchResults($search, $isActive);
         $totalPages = max(1, (int) ceil($total / $this->pageSize));
         $page = max(1, min($page, $totalPages));
 
         return [
-            'items' => $this->members->search($search, $this->pageSize, ($page - 1) * $this->pageSize),
+            'items' => $this->members->search($search, $isActive, $sort, $dir, $this->pageSize, ($page - 1) * $this->pageSize),
             'search' => $search,
+            'statusFilter' => $isActive,
+            'sort' => $sort,
+            'dir' => $dir,
             'page' => $page,
             'pageSize' => $this->pageSize,
             'total' => $total,

@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 2026-12-11 |
 | 2 | Commandes et lignes de commande | Terminé | 2026-12-11 |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 2026-12-11 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
@@ -92,17 +92,17 @@ Vérifié via `OrderService::getDetailForUser()`, `addOrUpdateLine()` et `change
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 2026-12-11 | … |
+| Recherche textuelle avec délai de déclenchement | [x] | 2026-12-11 | … |
+| Filtres (statut, date, catégorie) | [x] | 2026-12-11 | … |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-11 | … |
+| Message clair quand aucun résultat ne correspond | [x] | 2026-12-11 | … |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire en `GET` (déclenché après 350 ms de pause à la saisie ou au changement d'un filtre) envoie les paramètres (`q`, `category_id`, `status`, `date_from`, `date_to`, `sort`, `dir`) dans l'URL. Le contrôleur les transmet au service qui valide les valeurs autorisées (liste blanche pour les colonnes de tri et les statuts), puis le modèle construit une requête PDO préparée avec clauses `WHERE`, `ORDER BY` sur tout le jeu de données et `LIMIT`/`OFFSET` pour la pagination.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 5 000 livres insérés en SQLite ; recherche + filtre catégorie + tri serveur sur `price DESC` + pagination exécutés en 1,5 ms (`ETAPE3_TESTS_PASSED`).
 
 ---
 

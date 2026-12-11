@@ -35,12 +35,47 @@ class OrderService
         $this->members = $members;
     }
 
-    /** Liste les commandes visibles par l'utilisateur (les siennes ou toutes pour le personnel). */
-    public function listForCurrentUser(array $currentUser): array
+    /** Liste les commandes visibles par l'utilisateur avec recherche, filtres, tri et pagination. */
+    public function listForCurrentUser(array $currentUser, array $query = [], int $pageSize = 10): array
     {
         $isStaff = in_array($currentUser['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+        $userId = $isStaff ? null : (int) $currentUser['id'];
 
-        return $this->orders->listWithDetails($isStaff ? null : (int) $currentUser['id']);
+        $q = trim((string) ($query['q'] ?? ''));
+        $status = (string) ($query['status'] ?? '');
+        if (!in_array($status, self::STATUSES, true)) {
+            $status = '';
+        }
+        $dateFrom = $this->isValidDate((string) ($query['date_from'] ?? '')) ? (string) $query['date_from'] : '';
+        $dateTo = $this->isValidDate((string) ($query['date_to'] ?? '')) ? (string) $query['date_to'] : '';
+
+        $allowedSorts = ['id', 'ordered_at', 'client', 'total_amount', 'status'];
+        $sort = in_array($query['sort'] ?? '', $allowedSorts, true) ? (string) $query['sort'] : 'ordered_at';
+        $dir = strtolower((string) ($query['dir'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $filters = [
+            'q' => $q,
+            'status' => $status,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+        ];
+
+        $pageSize = max(1, min($pageSize, 50));
+        $total = $this->orders->countWithDetails($userId, $filters);
+        $totalPages = max(1, (int) ceil($total / $pageSize));
+        $parsedPage = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT);
+        $page = max(1, min($parsedPage !== false && $parsedPage > 0 ? (int) $parsedPage : 1, $totalPages));
+
+        return [
+            'orders' => $this->orders->listWithDetails($userId, $filters, $sort, $dir, $pageSize, ($page - 1) * $pageSize),
+            'filters' => $filters,
+            'sort' => $sort,
+            'dir' => $dir,
+            'page' => $page,
+            'pageSize' => $pageSize,
+            'total' => $total,
+            'totalPages' => $totalPages,
+        ];
     }
 
     /** Retourne le détail d'une commande si l'utilisateur a le droit de la consulter. */

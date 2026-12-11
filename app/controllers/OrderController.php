@@ -29,15 +29,13 @@ class OrderController
     public function index(): void
     {
         $user = $_SESSION['user'];
-        $orders = $this->service()->listForCurrentUser($user);
+        $data = $this->service()->listForCurrentUser($user, Flight::request()->query->getData());
+        $data['user'] = $user;
+        $data['success'] = Flash::pull('success');
+        $data['error'] = Flash::pull('error');
+        $data['csrf'] = CsrfService::token();
 
-        Flight::render('orders/index', [
-            'orders' => $orders,
-            'user' => $user,
-            'success' => Flash::pull('success'),
-            'error' => Flash::pull('error'),
-            'csrf' => CsrfService::token(),
-        ]);
+        Flight::render('orders/index', $data);
     }
 
     public function create(): void
