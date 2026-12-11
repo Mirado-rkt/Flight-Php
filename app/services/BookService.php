@@ -75,6 +75,13 @@ class BookService
         return $this->books->softDelete($id);
     }
 
+    /** Purge uniquement une fiche déjà archivée; les clés étrangères protègent l'historique. */
+    public function purge(int $id): bool
+    {
+        $book = $this->books->findIncludingDeletedById($id);
+        return $book !== null && $book['deleted_at'] !== null && $this->books->delete($id);
+    }
+
     private function save(array $input, ?int $id): array
     {
         $categoryId = filter_var($input['category_id'] ?? null, FILTER_VALIDATE_INT);

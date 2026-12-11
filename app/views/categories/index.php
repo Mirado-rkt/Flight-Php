@@ -33,6 +33,7 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
         <?php if ($canManage): ?>
             <a href="/members">Clients</a>
             <a href="/categories/nouvelle">+ Catégorie</a>
+            <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
         <?php endif; ?>
     </nav>
 </header>
@@ -44,13 +45,14 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
     <?php else: ?>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Nom</th><th>Description</th><th>Livres</th></tr></thead>
+                <thead><tr><th>Nom</th><th>Description</th><th>Livres</th><?php if ($canManage): ?><th>Actions</th><?php endif; ?></tr></thead>
                 <tbody>
                     <?php foreach ($categories as $category): ?>
                         <tr>
                             <td><?= $e($category['name']) ?></td>
                             <td><?= $e($category['description'] ?: '—') ?></td>
                             <td><?= (int) $category['book_count'] ?></td>
+                            <?php if ($canManage): ?><td><form method="post" action="/categories/<?= (int) $category['id'] ?>/supprimer" onsubmit="return confirm('Archiver cette catégorie ? Les livres associés seront conservés.')"><input type="hidden" name="_csrf" value="<?= $e($csrf) ?>"><button type="submit">Archiver</button></form></td><?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -58,5 +60,6 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
         </div>
     <?php endif; ?>
 </main>
+<script src="/js/form-guard.js" defer></script>
 </body>
 </html>
