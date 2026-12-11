@@ -57,6 +57,7 @@ $hasFilters = $search !== '' || $categoryId !== null;
         <a href="/books" aria-current="page">Livres</a>
         <a href="/categories">Catégories</a>
         <a href="/commandes">Commandes</a>
+        <a href="/mon-profil">Mon profil</a>
         <?php if (!$canManage): ?><a href="/commandes/nouvelle">+ Commander</a><?php endif; ?>
         <?php if ($canManage): ?>
             <a href="/members">Clients</a>

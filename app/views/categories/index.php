@@ -29,6 +29,7 @@ $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'adminis
         <a href="/books">Livres</a>
         <a href="/categories" aria-current="page">Catégories</a>
         <a href="/commandes">Commandes</a>
+        <a href="/mon-profil">Mon profil</a>
         <?php if (!$canManage): ?><a href="/commandes/nouvelle">+ Commander</a><?php endif; ?>
         <?php if ($canManage): ?>
             <a href="/members">Clients</a>

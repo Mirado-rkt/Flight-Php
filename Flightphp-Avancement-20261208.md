@@ -169,12 +169,12 @@ ORDER BY ordered_at;
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Requête forgée avec `role=administrateur` rejetée; aucun champ du profil n'a été modifié. Une mise à jour valide du nom, de l'e-mail et du mot de passe avec l'ancien mot de passe a réussi; le rôle est resté `utilisateur`.
 
 ---
 

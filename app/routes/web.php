@@ -6,6 +6,7 @@ use app\controllers\CategoryController;
 use app\controllers\DashboardController;
 use app\controllers\MemberController;
 use app\controllers\OrderController;
+use app\controllers\ProfileController;
 use app\controllers\TrashController;
 use app\controllers\UserController;
 use app\services\AuthMiddleware;
@@ -16,6 +17,7 @@ $categories = new CategoryController();
 $dashboard = new DashboardController();
 $members = new MemberController();
 $orders = new OrderController();
+$profile = new ProfileController();
 $trash = new TrashController();
 $users = new UserController();
 
@@ -35,6 +37,12 @@ Flight::route('GET /mon-espace', function () use ($allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) {
         Flight::redirect('/commandes');
     }
+});
+Flight::route('GET /mon-profil', function () use ($profile, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $profile->show(); }
+});
+Flight::route('POST /mon-profil', function () use ($profile, $allRoles) {
+    if (AuthMiddleware::requireRoles($allRoles)) { $profile->update(); }
 });
 
 // Catalogue : lecture pour tout compte connecté, écriture réservée au gestionnaire/admin.

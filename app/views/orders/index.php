@@ -66,6 +66,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
         <a href="/books">Livres</a>
         <a href="/categories">Catégories</a>
         <a href="/commandes" aria-current="page">Commandes</a>
+        <a href="/mon-profil">Mon profil</a>
         <?php if (!$isStaff): ?><a href="/commandes/nouvelle">+ Nouvelle commande</a><?php endif; ?>
         <?php if ($isStaff): ?><a href="/members">Clients</a><?php endif; ?>
         <?php if (($user['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>

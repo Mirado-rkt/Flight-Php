@@ -57,6 +57,7 @@ $hasFilters = $search !== '' || $statusFilter !== null;
         <a href="/books">Livres</a>
         <a href="/categories">Catégories</a>
         <a href="/commandes">Commandes</a>
+        <a href="/mon-profil">Mon profil</a>
         <a href="/members" aria-current="page">Clients</a>
         <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
         <?php if (($_SESSION['user']['role'] ?? '') === 'administrateur'): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
