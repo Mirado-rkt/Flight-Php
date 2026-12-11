@@ -32,4 +32,87 @@ class MemberService
             'totalPages' => $totalPages,
         ];
     }
+
+    /** Valide et crée une fiche adhérent. */
+    public function create(array $input): array
+    {
+        return $this->save($input, null);
+    }
+
+    /** Valide et modifie une fiche adhérent. */
+    public function update(int $id, array $input): array
+    {
+        return $this->save($input, $id);
+    }
+
+    /** Archive l'adhérent afin de conserver son historique d'emprunts. */
+    public function delete(int $id): bool
+    {
+        return $this->members->softDelete($id);
+    }
+
+    private function save(array $input, ?int $id): array
+    {
+        $fields = ['first_name', 'last_name', 'email', 'phone', 'address', 'registered_on', 'is_active'];
+        $data = [];
+        $errors = [];
+        foreach ($fields as $field) {
+            $value = $input[$field] ?? '';
+            if (!is_string($value)) {
+                $errors[$field] = 'Valeur invalide.';
+                $data[$field] = '';
+                continue;
+            }
+            $data[$field] = trim($value);
+        }
+
+        foreach (['first_name' => 'prénom', 'last_name' => 'nom'] as $field => $label) {
+            if (($data[$field] ?? '') === '') {
+                $errors[$field] = 'Le ' . $label . ' est obligatoire.';
+            } elseif (mb_strlen($data[$field]) > 100) {
+                $errors[$field] = 'Cette valeur ne doit pas dépasser 100 caractères.';
+            }
+        }
+
+        $email = $data['email'] ?? '';
+        if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254)) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide (254 caractères maximum).';
+        } elseif ($email !== '' && $this->members->emailExists($email, $id)) {
+            $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
+        foreach (['phone' => 30, 'address' => 500] as $field => $maxLength) {
+            if (($data[$field] ?? '') !== '' && mb_strlen($data[$field]) > $maxLength) {
+                $errors[$field] = 'Cette valeur ne doit pas dépasser ' . $maxLength . ' caractères.';
+            }
+        }
+
+        $date = $data['registered_on'] ?? '';
+        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) {
+            $errors['registered_on'] = 'Veuillez saisir une date valide.';
+        }
+
+        if (!in_array($data['is_active'] ?? '', ['0', '1'], true)) {
+            $errors['is_active'] = 'Veuillez choisir un statut valide.';
+        } else {
+            $data['is_active'] = (int) $data['is_active'];
+        }
+
+        $data['email'] = ($data['email'] ?? '') === '' ? null : $data['email'];
+        $data['phone'] = ($data['phone'] ?? '') === '' ? null : $data['phone'];
+        $data['address'] = ($data['address'] ?? '') === '' ? null : $data['address'];
+
+        if ($errors !== []) {
+            return ['id' => null, 'errors' => $errors, 'data' => $data];
+        }
+
+        if ($id === null) {
+            $id = $this->members->create($data);
+        } else {
+            $this->members->update($id, $data);
+        }
+
+        return ['id' => $id, 'errors' => [], 'data' => $data];
+    }
 }

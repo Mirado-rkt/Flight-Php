@@ -21,6 +21,11 @@ $date = static function ($value) use ($e): string {
     <a class="back" href="/members">← Retour à la liste des adhérents</a>
     <h1><?= $e($member['first_name'] . ' ' . $member['last_name']) ?></h1>
     <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
+    <p><a href="/adherents/<?= (int) $member['id'] ?>/modifier">Modifier la fiche</a></p>
+    <form method="post" action="/adherents/<?= (int) $member['id'] ?>/supprimer" onsubmit="return confirm('Archiver cet adhérent ? Son historique d’emprunts sera conservé.')">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+        <button type="submit">Supprimer l’adhérent</button>
+    </form>
 
     <section class="card" aria-labelledby="member-info">
         <h2 id="member-info">Informations de l’adhérent</h2>

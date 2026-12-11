@@ -122,4 +122,18 @@ class MemberModel extends BaseModel
              ORDER BY last_name, first_name'
         )->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /** Vérifie si une adresse est déjà utilisée, y compris par une fiche archivée. */
+    public function emailExists(string $email, ?int $exceptId = null): bool
+    {
+        $sql = 'SELECT 1 FROM members WHERE email = :email COLLATE NOCASE';
+        $params = ['email' => $email];
+        if ($exceptId !== null) {
+            $sql .= ' AND id <> :id';
+            $params['id'] = $exceptId;
+        }
+        $statement = $this->db->prepare($sql . ' LIMIT 1');
+        $statement->execute($params);
+        return $statement->fetchColumn() !== false;
+    }
 }

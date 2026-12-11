@@ -65,6 +65,21 @@ Flight::route('GET /livres/@id:[0-9]+', function ($id) use ($books, $allRoles) {
 Flight::route('GET /members', function () use ($members, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $members->index(); }
 });
+Flight::route('GET /adherents/nouveau', function () use ($members, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $members->create(); }
+});
+Flight::route('POST /adherents', function () use ($members, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $members->store(); }
+});
+Flight::route('GET /adherents/@id:[0-9]+/modifier', function ($id) use ($members, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $members->edit($id); }
+});
+Flight::route('POST /adherents/@id:[0-9]+', function ($id) use ($members, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $members->update($id); }
+});
+Flight::route('POST /adherents/@id:[0-9]+/supprimer', function ($id) use ($members, $staffRoles) {
+    if (AuthMiddleware::requireRoles($staffRoles)) { $members->delete($id); }
+});
 Flight::route('GET /adherents/@id:[0-9]+', function ($id) use ($members, $staffRoles) {
     if (AuthMiddleware::requireRoles($staffRoles)) { $members->show($id); }
 });

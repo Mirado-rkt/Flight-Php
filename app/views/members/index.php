@@ -49,6 +49,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
 </header>
 <main>
     <h1>Adhérents</h1>
+    <?php if (!empty($success)): ?><p role="status"><?= $escape($success) ?></p><?php endif; ?>
     <p class="muted">Liste des personnes inscrites à la bibliothèque.</p>
 
     <div class="toolbar">
@@ -58,6 +59,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
             <button type="submit">Chercher</button>
         </form>
         <span class="muted"><?= (int) $total ?> adhérent(s)</span>
+        <a href="/adherents/nouveau">Créer un adhérent</a>
     </div>
 
     <?php if ($items === []): ?>
@@ -66,7 +68,7 @@ $pageUrl = static function (int $targetPage) use ($search): string {
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Téléphone</th><th scope="col">Inscription</th><th scope="col">Statut</th></tr>
+                    <tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Téléphone</th><th scope="col">Inscription</th><th scope="col">Statut</th><th scope="col">Actions</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($items as $member): ?>
@@ -76,6 +78,12 @@ $pageUrl = static function (int $targetPage) use ($search): string {
                             <td><?= $escape($member['phone'] ?: '—') ?></td>
                             <td><?= $escape($member['registered_on']) ?></td>
                             <td><span class="status<?= (int) $member['is_active'] === 1 ? '' : ' inactive' ?>"><?= (int) $member['is_active'] === 1 ? 'Actif' : 'Inactif' ?></span></td>
+                            <td><a href="/adherents/<?= (int) $member['id'] ?>/modifier">Modifier</a>
+                                <form method="post" action="/adherents/<?= (int) $member['id'] ?>/supprimer" onsubmit="return confirm('Archiver cet adhérent ? Son historique d’emprunts sera conservé.')">
+                                    <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
+                                    <button type="submit">Supprimer</button>
+                                </form>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
