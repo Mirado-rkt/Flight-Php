@@ -56,6 +56,17 @@ class CategoryService
         return ['id' => $id, 'errors' => [], 'data' => $data];
     }
 
+    public function delete(int $id): bool
+    {
+        return $this->categories->softDelete($id);
+    }
+
+    public function purge(int $id): bool
+    {
+        $category = $this->categories->findIncludingDeletedById($id);
+        return $category !== null && $category['deleted_at'] !== null && $this->categories->delete($id);
+    }
+
     private function inputString(array $input, string $key): ?string
     {
         if (!array_key_exists($key, $input)) {

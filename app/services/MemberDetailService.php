@@ -21,10 +21,10 @@ class MemberDetailService
             return null;
         }
 
-        $loans = $this->members->loansWithCounts($id);
-        $member['loans'] = $loans;
-        $member['active_loans'] = array_values(array_filter($loans, static function (array $loan): bool {
-            return $loan['status'] === 'ouvert';
+        $orders = $this->members->ordersWithCounts($id);
+        $member['orders'] = $orders;
+        $member['active_orders'] = array_values(array_filter($orders, static function (array $order): bool {
+            return $order['status'] === 'envoyee';
         }));
 
         return $member;

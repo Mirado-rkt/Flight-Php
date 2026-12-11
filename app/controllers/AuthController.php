@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\MemberModel;
 use app\models\UserModel;
 use app\services\AuthService;
 use app\services\CsrfService;
@@ -38,11 +39,12 @@ class AuthController
         }
         try {
             $user = $this->service()->register(
-                (string) ($_POST['full_name'] ?? ''),
-                (string) ($_POST['email'] ?? ''),
-                (string) ($_POST['password'] ?? ''),
-                (string) ($_POST['password_confirmation'] ?? '')
+                is_string($_POST['full_name'] ?? null) ? $_POST['full_name'] : '',
+                is_string($_POST['email'] ?? null) ? $_POST['email'] : '',
+                is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
+                is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : ''
             );
+            (new MemberModel(Flight::db()))->ensureForUser($user);
             $this->startUserSession($user);
             Flight::redirect('/books');
         } catch (InvalidArgumentException $exception) {
@@ -154,8 +156,22 @@ class AuthController
 
     private function renderRegister(string $error): void
     {
+        $field = stripos($error, 'nom complet') !== false ? 'full_name' : null;
+        if (stripos($error, 'e-mail') !== false || stripos($error, 'adresse') !== false) {
+            $field = 'email';
+        } elseif (stripos($error, 'mot de passe') !== false || stripos($error, 'correspondent') !== false) {
+            $field = stripos($error, 'correspondent') !== false ? 'password_confirmation' : 'password';
+        }
         Flight::response()->status(422);
-        Flight::render('auth/register', ['csrf' => CsrfService::token(), 'error' => $error]);
+        Flight::render('auth/register', [
+            'csrf' => CsrfService::token(),
+            'error' => $field === null ? $error : null,
+            'errors' => $field === null ? [] : [$field => $error],
+            'data' => [
+                'full_name' => is_string($_POST['full_name'] ?? null) ? $_POST['full_name'] : '',
+                'email' => is_string($_POST['email'] ?? null) ? $_POST['email'] : '',
+            ],
+        ]);
     }
 
     private function takeFlash(): ?string

@@ -1,28 +1,6 @@
--- Schéma SQLite pour l'application de gestion de bibliothèque.
+-- Schéma SQLite pour l'application de librairie / commande de livres (Niveau 2 - Étape 2).
 -- Activer les clés étrangères sur chaque connexion SQLite.
 PRAGMA foreign_keys = ON;
-
--- Entités, attributs, types, clés et contraintes
--- User(id INTEGER PK, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
---      password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK, is_active INTEGER CHECK,
---      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)
--- Member(id INTEGER PK, user_id INTEGER FK UNIQUE NULL, first_name TEXT NOT NULL,
---        last_name TEXT NOT NULL, email TEXT UNIQUE NULL, phone TEXT NULL,
---        address TEXT NULL, registered_on TEXT NOT NULL, is_active INTEGER CHECK,
---        created_at TEXT NOT NULL, deleted_at TEXT NULL)
--- Category(id INTEGER PK, name TEXT NOT NULL UNIQUE, description TEXT NULL,
---          created_at TEXT NOT NULL, deleted_at TEXT NULL)
--- Book(id INTEGER PK, category_id INTEGER FK, title TEXT NOT NULL, author TEXT NOT NULL,
---      isbn TEXT UNIQUE NULL, publisher TEXT NULL, published_year INTEGER CHECK NULL,
---      description TEXT NULL, created_at TEXT NOT NULL, deleted_at TEXT NULL)
--- Copy(id INTEGER PK, book_id INTEGER FK, inventory_code TEXT NOT NULL UNIQUE,
---      status TEXT NOT NULL CHECK, created_at TEXT NOT NULL)
--- Loan(id INTEGER PK, member_id INTEGER FK, handled_by_user_id INTEGER FK,
---      borrowed_at TEXT NOT NULL, due_at TEXT NOT NULL, status TEXT NOT NULL CHECK,
---      notes TEXT NULL, created_at TEXT NOT NULL, CHECK(due_at >= borrowed_at))
--- LoanLine(id INTEGER PK, loan_id INTEGER FK, copy_id INTEGER FK,
---          returned_at TEXT NULL, return_condition TEXT NULL,
---          UNIQUE(loan_id, copy_id))
 
 CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,55 +46,45 @@ CREATE TABLE IF NOT EXISTS books (
                    CHECK (isbn IS NULL OR length(replace(replace(replace(isbn, '-', ''), ' ', ''), 'X', '0')) IN (10, 13)),
     publisher      TEXT,
     published_year INTEGER CHECK (published_year IS NULL OR published_year BETWEEN 1000 AND 2100),
+    price          REAL NOT NULL DEFAULT 0 CHECK (price >= 0),
+    stock          INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     description    TEXT,
     created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at     TEXT,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS copies (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    book_id        INTEGER NOT NULL,
-    inventory_code TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (length(trim(inventory_code)) > 0),
-    status         TEXT NOT NULL DEFAULT 'disponible'
-                   CHECK (status IN ('disponible', 'emprunte', 'maintenance', 'perdu')),
-    created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE IF NOT EXISTS orders (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL,
+    member_id    INTEGER NOT NULL,
+    status       TEXT NOT NULL DEFAULT 'envoyee'
+                 CHECK (status IN ('envoyee', 'traitee', 'annulee')),
+    total_amount REAL NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
+    notes        TEXT,
+    ordered_at   TEXT NOT NULL DEFAULT (date('now')) CHECK (date(ordered_at) IS NOT NULL),
+    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at   TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (member_id) REFERENCES members(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS order_lines (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id   INTEGER NOT NULL,
+    book_id    INTEGER NOT NULL,
+    quantity   INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price REAL NOT NULL CHECK (unit_price >= 0),
+    line_total REAL NOT NULL CHECK (line_total >= 0),
+    UNIQUE (order_id, book_id),
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (book_id) REFERENCES books(id) ON UPDATE CASCADE ON DELETE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS loans (
-    id                INTEGER PRIMARY KEY AUTOINCREMENT,
-    member_id         INTEGER NOT NULL,
-    handled_by_user_id INTEGER NOT NULL,
-    borrowed_at       TEXT NOT NULL DEFAULT (date('now')) CHECK (date(borrowed_at) IS NOT NULL),
-    due_at            TEXT NOT NULL CHECK (date(due_at) IS NOT NULL AND due_at >= borrowed_at),
-    status            TEXT NOT NULL DEFAULT 'ouvert'
-                      CHECK (status IN ('ouvert', 'termine', 'annule')),
-    notes             TEXT,
-    created_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (member_id) REFERENCES members(id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    FOREIGN KEY (handled_by_user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS loan_lines (
-    id               INTEGER PRIMARY KEY AUTOINCREMENT,
-    loan_id          INTEGER NOT NULL,
-    copy_id          INTEGER NOT NULL,
-    returned_at      TEXT CHECK (returned_at IS NULL OR date(returned_at) IS NOT NULL),
-    return_condition TEXT CHECK (return_condition IS NULL OR return_condition IN ('bon', 'abime', 'perdu')),
-    UNIQUE (loan_id, copy_id),
-    FOREIGN KEY (loan_id) REFERENCES loans(id) ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (copy_id) REFERENCES copies(id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CHECK (returned_at IS NOT NULL OR return_condition IS NULL)
 );
 
 CREATE INDEX IF NOT EXISTS idx_members_name ON members(last_name, first_name);
 CREATE INDEX IF NOT EXISTS idx_books_title ON books(title);
 CREATE INDEX IF NOT EXISTS idx_books_category ON books(category_id);
-CREATE INDEX IF NOT EXISTS idx_copies_book_status ON copies(book_id, status);
-CREATE INDEX IF NOT EXISTS idx_loans_member_date ON loans(member_id, borrowed_at DESC);
-CREATE INDEX IF NOT EXISTS idx_loans_due_status ON loans(status, due_at);
-CREATE INDEX IF NOT EXISTS idx_loan_lines_loan ON loan_lines(loan_id);
--- Un exemplaire ne peut figurer que dans un emprunt non rendu à la fois.
-CREATE UNIQUE INDEX IF NOT EXISTS idx_loan_lines_copy_active
-    ON loan_lines(copy_id) WHERE returned_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_orders_user_status ON orders(user_id, status);
+CREATE INDEX IF NOT EXISTS idx_orders_member_date ON orders(member_id, ordered_at DESC);
+CREATE INDEX IF NOT EXISTS idx_order_lines_order ON order_lines(order_id);

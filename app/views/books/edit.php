@@ -20,13 +20,13 @@ $activeCategoryIds = array_map(static function (array $category): string {
     </style>
 </head>
 <body>
+<?php $activeNav = 'books'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <nav class="links" aria-label="Navigation">
-        <a href="/livres/<?= (int) $book['id'] ?>">Retour à la fiche</a><a href="/books">Catalogue</a>
-    </nav>
+    <?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => $book['title'], 'url' => '/livres/' . (int) $book['id']], ['label' => 'Modifier']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Modifier le livre</h1>
-    <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form class="card" method="post" action="/livres/<?= (int) $book['id'] ?>">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
             <label for="title">Titre *</label>
             <input id="title" name="title" required maxlength="200" value="<?= $e($data['title'] ?? '') ?>" aria-describedby="title-error">
@@ -66,6 +66,16 @@ $activeCategoryIds = array_map(static function (array $category): string {
             <?php if (isset($errors['published_year'])): ?><small class="error" id="year-error"><?= $e($errors['published_year']) ?></small><?php endif; ?>
         </div>
         <div class="field">
+            <label for="price">Prix unitaire (Ar) *</label>
+            <input id="price" name="price" type="number" step="0.01" min="0" required value="<?= $e($data['price'] ?? '0') ?>" aria-describedby="price-error">
+            <?php if (isset($errors['price'])): ?><small class="error" id="price-error"><?= $e($errors['price']) ?></small><?php endif; ?>
+        </div>
+        <div class="field">
+            <label for="stock">Stock *</label>
+            <input id="stock" name="stock" type="number" min="0" required value="<?= $e($data['stock'] ?? '0') ?>" aria-describedby="stock-error">
+            <?php if (isset($errors['stock'])): ?><small class="error" id="stock-error"><?= $e($errors['stock']) ?></small><?php endif; ?>
+        </div>
+        <div class="field">
             <label for="description">Description</label>
             <textarea id="description" name="description" maxlength="2000" aria-describedby="description-error"><?= $e($data['description'] ?? '') ?></textarea>
             <?php if (isset($errors['description'])): ?><small class="error" id="description-error"><?= $e($errors['description']) ?></small><?php endif; ?>
@@ -73,5 +83,6 @@ $activeCategoryIds = array_map(static function (array $category): string {
         <button type="submit">Enregistrer les modifications</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

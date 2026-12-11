@@ -3,4 +3,5 @@ vendor/
 composer.lock
 .vagrant/
 runway
-.idea
+.idea/
+database/bibliotheque.db

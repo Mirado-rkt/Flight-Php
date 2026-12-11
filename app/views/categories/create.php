@@ -16,13 +16,13 @@ $errors = $errors ?? [];
     </style>
 </head>
 <body>
+<?php $activeNav = 'categories-create'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <nav class="links" aria-label="Navigation">
-        <a href="/books">Catalogue</a><a href="/livres/nouveau">Créer un livre</a><a href="/emprunts/nouveau">Créer un emprunt</a>
-    </nav>
+    <?php $breadcrumbs = [['label' => 'Catégories', 'url' => '/categories'], ['label' => 'Créer une catégorie']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Créer une catégorie</h1>
-    <?php if ($success): ?><p class="success" role="status"><?= $e($success) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form class="card" method="post" action="/categories">
+        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
             <label for="name">Nom *</label>
             <input id="name" name="name" required maxlength="100" value="<?= $e($data['name'] ?? '') ?>" aria-describedby="name-error">
@@ -36,5 +36,6 @@ $errors = $errors ?? [];
         <button type="submit">Enregistrer la catégorie</button>
     </form>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

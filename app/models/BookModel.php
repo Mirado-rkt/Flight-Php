@@ -7,29 +7,65 @@ use PDO;
 class BookModel extends BaseModel
 {
     protected string $table = 'books';
-    protected array $fillable = ['category_id', 'title', 'author', 'isbn', 'publisher', 'published_year', 'description'];
+    protected array $fillable = ['category_id', 'title', 'author', 'isbn', 'publisher', 'published_year', 'price', 'stock', 'description'];
     protected bool $usesSoftDeletes = true;
 
-    /** Catalogue avec catégorie et nombre d'exemplaires disponibles. */
-    public function catalogue(string $term = '', int $limit = 10, int $offset = 0): array
-    {
+    /** Catalogue avec catégorie, prix, stock, filtre catégorie et tri serveur. */
+    public function catalogue(
+        string $term = '',
+        ?int $categoryId = null,
+        string $sort = 'title',
+        string $dir = 'asc',
+        int $limit = 10,
+        int $offset = 0
+    ): array {
         $limit = max(1, min($limit, 500));
         $offset = max(0, $offset);
+
+        $sortMap = [
+            'title' => 'b.title',
+            'author' => 'b.author',
+            'category' => 'c.name',
+            'price' => 'b.price',
+            'stock' => 'b.stock',
+        ];
+        $orderColumn = $sortMap[$sort] ?? 'b.title';
+        $direction = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $where = 'b.deleted_at IS NULL AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)';
+        $params = [
+            'title' => '%' . $term . '%',
+            'author' => '%' . $term . '%',
+            'isbn' => '%' . $term . '%',
+        ];
+        if ($categoryId !== null && $categoryId > 0) {
+            $where .= ' AND b.category_id = :category_id';
+            $params['category_id'] = $categoryId;
+        }
+
         $statement = $this->db->prepare(
-            'SELECT b.*, c.name AS category_name,
-                    SUM(CASE WHEN cp.status = \'disponible\' THEN 1 ELSE 0 END) AS available_copies
+            "SELECT b.*, c.name AS category_name
              FROM books b
              JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
-             LEFT JOIN copies cp ON cp.book_id = b.id
-             WHERE b.deleted_at IS NULL
-               AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)
-             GROUP BY b.id
-             ORDER BY b.title LIMIT ' . $limit . ' OFFSET ' . $offset
+             WHERE {$where}
+             ORDER BY {$orderColumn} {$direction}, b.id ASC
+             LIMIT {$limit} OFFSET {$offset}"
         );
-        $like = '%' . $term . '%';
-        $statement->execute(['title' => $like, 'author' => $like, 'isbn' => $like]);
+        $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Liste des livres actifs disponibles pour passer commande. */
+    public function allAvailableForOrder(): array
+    {
+        return $this->db->query(
+            'SELECT b.*, c.name AS category_name
+             FROM books b
+             JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
+             WHERE b.deleted_at IS NULL
+             ORDER BY b.title'
+        )->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** Fiche du livre avec sa catégorie, y compris si celle-ci a été archivée. */
@@ -46,48 +82,64 @@ class BookModel extends BaseModel
         return $book === false ? null : $book;
     }
 
-    /** Historique des emprunts des exemplaires associés à ce titre. */
-    public function loanHistory(int $bookId): array
+    /** Historique des commandes associées à ce livre. */
+    public function orderHistory(int $bookId): array
     {
         $statement = $this->db->prepare(
-            'SELECT l.id AS loan_id, l.borrowed_at, l.due_at, l.status AS loan_status,
-                    ll.returned_at, ll.return_condition, cp.inventory_code,
+            'SELECT o.id AS order_id, o.ordered_at, o.status AS order_status,
+                    ol.quantity, ol.unit_price, ol.line_total,
                     m.first_name, m.last_name
-             FROM copies cp
-             JOIN loan_lines ll ON ll.copy_id = cp.id
-             JOIN loans l ON l.id = ll.loan_id
-             JOIN members m ON m.id = l.member_id
-             WHERE cp.book_id = :book_id
-             ORDER BY l.borrowed_at DESC, l.id DESC'
+             FROM order_lines ol
+             JOIN orders o ON o.id = ol.order_id AND o.deleted_at IS NULL
+             JOIN members m ON m.id = o.member_id
+             WHERE ol.book_id = :book_id
+             ORDER BY o.ordered_at DESC, o.id DESC'
         );
         $statement->execute(['book_id' => $bookId]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Exemplaires et disponibilité affichés dans la fiche du livre. */
-    public function copiesForDetail(int $bookId): array
+    /** Décrémente le stock d'un livre de façon atomique si le stock est suffisant. */
+    public function decrementStock(int $bookId, int $quantity): bool
     {
         $statement = $this->db->prepare(
-            'SELECT cp.*, CASE WHEN cp.status = \'disponible\' THEN 1 ELSE 0 END AS is_available
-             FROM copies cp WHERE cp.book_id = :book_id ORDER BY cp.inventory_code'
+            'UPDATE books SET stock = stock - :qty WHERE id = :id AND deleted_at IS NULL AND stock >= :min_qty'
         );
-        $statement->execute(['book_id' => $bookId]);
+        $statement->execute(['qty' => $quantity, 'id' => $bookId, 'min_qty' => $quantity]);
 
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+        return $statement->rowCount() > 0;
     }
 
-    public function countInCatalogue(string $term = ''): int
+    /** Restaure le stock d'un livre (ex. annulation d'une commande validée). */
+    public function incrementStock(int $bookId, int $quantity): void
     {
         $statement = $this->db->prepare(
-            'SELECT COUNT(*)
+            'UPDATE books SET stock = stock + :qty WHERE id = :id'
+        );
+        $statement->execute(['qty' => $quantity, 'id' => $bookId]);
+    }
+
+    public function countInCatalogue(string $term = '', ?int $categoryId = null): int
+    {
+        $where = 'b.deleted_at IS NULL AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)';
+        $params = [
+            'title' => '%' . $term . '%',
+            'author' => '%' . $term . '%',
+            'isbn' => '%' . $term . '%',
+        ];
+        if ($categoryId !== null && $categoryId > 0) {
+            $where .= ' AND b.category_id = :category_id';
+            $params['category_id'] = $categoryId;
+        }
+
+        $statement = $this->db->prepare(
+            "SELECT COUNT(*)
              FROM books b
              JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
-             WHERE b.deleted_at IS NULL
-               AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)'
+             WHERE {$where}"
         );
-        $like = '%' . $term . '%';
-        $statement->execute(['title' => $like, 'author' => $like, 'isbn' => $like]);
+        $statement->execute($params);
 
         return (int) $statement->fetchColumn();
     }

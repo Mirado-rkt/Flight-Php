@@ -18,17 +18,30 @@ class BookService
         $this->categories = $categories;
     }
 
-    /** Prépare les livres, le nombre de pages et l'état de pagination. */
-    public function listBooks(string $search = '', int $page = 1): array
-    {
+    /** Prépare les livres, filtres, tri serveur et pagination. */
+    public function listBooks(
+        string $search = '',
+        int $page = 1,
+        ?int $categoryId = null,
+        string $sort = 'title',
+        string $dir = 'asc'
+    ): array {
         $search = trim($search);
-        $total = $this->books->countInCatalogue($search);
+        $allowedSorts = ['title', 'author', 'category', 'price', 'stock'];
+        $sort = in_array($sort, $allowedSorts, true) ? $sort : 'title';
+        $dir = strtolower($dir) === 'desc' ? 'desc' : 'asc';
+        $categoryId = ($categoryId !== null && $categoryId > 0) ? $categoryId : null;
+
+        $total = $this->books->countInCatalogue($search, $categoryId);
         $totalPages = max(1, (int) ceil($total / $this->pageSize));
         $page = max(1, min($page, $totalPages));
 
         return [
-            'items' => $this->books->catalogue($search, $this->pageSize, ($page - 1) * $this->pageSize),
+            'items' => $this->books->catalogue($search, $categoryId, $sort, $dir, $this->pageSize, ($page - 1) * $this->pageSize),
             'search' => $search,
+            'categoryId' => $categoryId,
+            'sort' => $sort,
+            'dir' => $dir,
             'page' => $page,
             'pageSize' => $this->pageSize,
             'total' => $total,
@@ -62,6 +75,13 @@ class BookService
         return $this->books->softDelete($id);
     }
 
+    /** Purge uniquement une fiche déjà archivée; les clés étrangères protègent l'historique. */
+    public function purge(int $id): bool
+    {
+        $book = $this->books->findIncludingDeletedById($id);
+        return $book !== null && $book['deleted_at'] !== null && $this->books->delete($id);
+    }
+
     private function save(array $input, ?int $id): array
     {
         $categoryId = filter_var($input['category_id'] ?? null, FILTER_VALIDATE_INT);
@@ -70,12 +90,16 @@ class BookService
         $isbnValue = $this->inputString($input, 'isbn');
         $publisherValue = $this->inputString($input, 'publisher');
         $publishedYearValue = $this->inputString($input, 'published_year');
+        $priceValue = $this->inputString($input, 'price');
+        $stockValue = $this->inputString($input, 'stock');
         $descriptionValue = $this->inputString($input, 'description');
         $title = $titleValue ?? '';
         $author = $authorValue ?? '';
         $isbn = $isbnValue ?? '';
         $publisher = $publisherValue ?? '';
         $publishedYearRaw = $publishedYearValue ?? '';
+        $priceRaw = $priceValue ?? '';
+        $stockRaw = $stockValue ?? '';
         $description = $descriptionValue ?? '';
 
         $errors = [];
@@ -137,6 +161,30 @@ class BookService
             }
         }
 
+        $price = 0.0;
+        if ($priceValue === null || $priceRaw === '') {
+            $errors['price'] = 'Le prix unitaire est obligatoire.';
+        } else {
+            $normalizedPrice = str_replace(',', '.', $priceRaw);
+            if (!is_numeric($normalizedPrice) || (float) $normalizedPrice < 0) {
+                $errors['price'] = 'Le prix unitaire doit être un nombre positif ou nul.';
+            } else {
+                $price = round((float) $normalizedPrice, 2);
+            }
+        }
+
+        $stock = 0;
+        if ($stockValue === null || $stockRaw === '') {
+            $errors['stock'] = 'Le stock est obligatoire.';
+        } else {
+            $parsedStock = filter_var($stockRaw, FILTER_VALIDATE_INT);
+            if ($parsedStock === false || $parsedStock < 0) {
+                $errors['stock'] = 'Le stock doit être un entier positif ou nul.';
+            } else {
+                $stock = (int) $parsedStock;
+            }
+        }
+
         if ($descriptionValue === null) {
             $errors['description'] = 'La description doit être une valeur textuelle.';
         } elseif ($description !== '' && mb_strlen($description) > 2000) {
@@ -150,6 +198,8 @@ class BookService
             'isbn' => $normalizedIsbn,
             'publisher' => $publisher === '' ? null : $publisher,
             'published_year' => $publishedYear,
+            'price' => isset($errors['price']) ? $priceRaw : $price,
+            'stock' => isset($errors['stock']) ? $stockRaw : $stock,
             'description' => $description === '' ? null : $description,
         ];
 

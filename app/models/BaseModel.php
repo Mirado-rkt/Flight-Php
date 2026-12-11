@@ -44,6 +44,26 @@ abstract class BaseModel
         return $row === false ? null : $row;
     }
 
+    /** Trouve aussi les lignes archivées, uniquement pour les opérations de restauration/purge. */
+    public function findIncludingDeletedById(int $id): ?array
+    {
+        $statement = $this->db->prepare("SELECT * FROM {$this->table} WHERE id = :id LIMIT 1");
+        $statement->execute(['id' => $id]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
+    /** Liste les lignes archivées pour la corbeille. */
+    public function archived(int $limit = 500): array
+    {
+        if (!$this->usesSoftDeletes) {
+            throw new InvalidArgumentException("La table {$this->table} ne prend pas en charge l'archivage.");
+        }
+        $limit = max(1, min($limit, 1000));
+        $statement = $this->db->query("SELECT * FROM {$this->table} WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT {$limit}");
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** Insère une ligne et retourne son identifiant. */
     public function create(array $data): int
     {

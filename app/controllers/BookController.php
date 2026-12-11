@@ -19,11 +19,13 @@ class BookController
             'data' => [],
             'errors' => [],
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
     public function store(): void
     {
+        if (!$this->validateCsrf()) { return; }
         $service = new BookService(
             new BookModel(Flight::db()),
             10,
@@ -43,6 +45,7 @@ class BookController
             'data' => $result['data'],
             'errors' => $result['errors'],
             'success' => null,
+            'csrf' => CsrfService::token(),
         ]);
     }
 
@@ -62,11 +65,13 @@ class BookController
             'data' => $book,
             'errors' => [],
             'success' => Flash::pull('success'),
+            'csrf' => CsrfService::token(),
         ]);
     }
 
     public function update(string $id): void
     {
+        if (!$this->validateCsrf()) { return; }
         $id = (int) $id;
         $db = Flight::db();
         $books = new BookModel($db);
@@ -91,6 +96,7 @@ class BookController
             'data' => $result['data'],
             'errors' => $result['errors'],
             'success' => null,
+            'csrf' => CsrfService::token(),
         ]);
     }
 
@@ -130,19 +136,36 @@ class BookController
             'csrf' => CsrfService::token(),
         ]);
     }
+
     public function index(): void
     {
         $request = Flight::request();
         $search = $request->query->q;
         $page = filter_var($request->query->page, FILTER_VALIDATE_INT);
+        $categoryId = filter_var($request->query->category_id, FILTER_VALIDATE_INT);
+        $sort = $request->query->sort;
+        $dir = $request->query->dir;
 
-        $service = new BookService(new BookModel(Flight::db()));
+        $db = Flight::db();
+        $service = new BookService(new BookModel($db));
         $data = $service->listBooks(
             is_string($search) ? $search : '',
-            $page !== false && $page !== null ? $page : 1
+            $page !== false && $page !== null ? $page : 1,
+            $categoryId !== false && $categoryId !== null ? (int) $categoryId : null,
+            is_string($sort) ? $sort : 'title',
+            is_string($dir) ? $dir : 'asc'
         );
+        $data['categories'] = (new CategoryModel($db))->allActive();
         $data['success'] = Flash::pull('success');
 
         Flight::render('books/index', $data);
+    }
+
+    private function validateCsrf(): bool
+    {
+        if (CsrfService::isValid($_POST['_csrf'] ?? null)) { return true; }
+        Flight::response()->status(403);
+        Flight::render('errors/403');
+        return false;
     }
 }

@@ -6,10 +6,6 @@ $date = static function ($value) use ($e): string {
     return $value ? $e(date('d/m/Y', strtotime($value))) : '—';
 };
 $canManage = in_array($_SESSION['user']['role'] ?? '', ['gestionnaire', 'administrateur'], true);
-$canBorrow = ($_SESSION['user']['role'] ?? '') === 'utilisateur';
-$availableCopies = array_values(array_filter($book['copies'], static function (array $copy): bool {
-    return $copy['status'] === 'disponible';
-}));
 ?>
 <!doctype html>
 <html lang="fr">
@@ -18,40 +14,30 @@ $availableCopies = array_values(array_filter($book['copies'], static function (a
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $e($book['title']) ?> — Livre</title>
     <style>
-        body{font:16px/1.5 system-ui,sans-serif;color:#17212b;background:#f4f7f9;margin:0}main{max-width:1000px;margin:2rem auto;padding:0 1rem}a{color:#075985}.back{display:inline-block;margin-bottom:1rem}.card{background:#fff;border:1px solid #dbe3e8;border-radius:12px;padding:1.25rem;margin:1rem 0;overflow-x:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.label{color:#52616b;font-size:.9rem}.availability{font-size:1.15rem;font-weight:650}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #e5eaee}th{white-space:nowrap}.description{white-space:pre-wrap}
+        body{font:16px/1.5 system-ui,sans-serif;color:#17212b;background:#f4f7f9;margin:0}main{max-width:1000px;margin:2rem auto;padding:0 1rem}a{color:#075985}.back{display:inline-block;margin-bottom:1rem}.card{background:#fff;border:1px solid #dbe3e8;border-radius:12px;padding:1.25rem;margin:1rem 0;overflow-x:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.label{color:#52616b;font-size:.9rem}.availability{font-size:1.15rem;font-weight:650}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #e5eaee}th{white-space:nowrap}.description{white-space:pre-wrap}.actions{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:.75rem 0}button{font:inherit;padding:.5rem .9rem;border-radius:6px;border:1px solid #075985;background:#075985;color:#fff;cursor:pointer}
     </style>
 </head>
 <body>
+<?php $activeNav = 'books'; require __DIR__ . '/../partials/navbar.php'; ?>
 <main>
-    <a class="back" href="/books">← Retour à la liste des livres</a>
+    <?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => $book['title']]]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1><?= $e($book['title']) ?></h1>
-    <?php if ($canManage): ?>
-        <p><a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier ce livre</a></p>
-        <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce livre ?')">
-            <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
-            <button type="submit">Supprimer le livre</button>
-        </form>
-    <?php endif; ?>
-    <?php if (!empty($success)): ?><p role="status"><?= $e($success) ?></p><?php endif; ?>
-    <?php if (!empty($error)): ?><p role="alert"><?= $e($error) ?></p><?php endif; ?>
-
-    <?php if ($canBorrow): ?>
-        <p><a href="/mon-espace">Voir mes emprunts</a></p>
-        <?php if ($availableCopies !== []): ?>
-            <form method="post" action="/livres/<?= (int) $book['id'] ?>/emprunter">
+    <div class="actions">
+        <?php if (!$canManage): ?>
+            <form method="post" action="/livres/<?= (int) $book['id'] ?>/ajouter-commande">
                 <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
-                <label for="copy_id">Choisir un exemplaire</label>
-                <select id="copy_id" name="copy_id" required>
-                    <?php foreach ($availableCopies as $copy): ?>
-                        <option value="<?= (int) $copy['id'] ?>"><?= $e($copy['inventory_code']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit">Emprunter ce livre</button>
+                <button type="submit">Ajouter à la commande</button>
             </form>
-        <?php else: ?>
-            <p>Aucun exemplaire n’est disponible pour le moment.</p>
         <?php endif; ?>
-    <?php endif; ?>
+        <?php if ($canManage): ?>
+            <a href="/livres/<?= (int) $book['id'] ?>/modifier">Modifier ce livre</a>
+            <form method="post" action="/livres/<?= (int) $book['id'] ?>/supprimer" onsubmit="return confirm('Archiver ce livre ?')">
+                <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+                <button type="submit">Supprimer le livre</button>
+            </form>
+        <?php endif; ?>
+    </div>
+    <?php require __DIR__ . '/../partials/flash.php'; ?>
 
     <section class="card" aria-labelledby="book-info">
         <h2 id="book-info">Informations du livre</h2>
@@ -61,32 +47,33 @@ $availableCopies = array_values(array_filter($book['copies'], static function (a
             <div><div class="label">ISBN</div><?= $book['isbn'] ? $e($book['isbn']) : '—' ?></div>
             <div><div class="label">Éditeur</div><?= $book['publisher'] ? $e($book['publisher']) : '—' ?></div>
             <div><div class="label">Année de publication</div><?= $book['published_year'] ? (int) $book['published_year'] : '—' ?></div>
-            <div><div class="label">Disponibilité</div><span class="availability"><?= (int) $book['available_count'] ?> disponible(s) sur <?= (int) $book['copy_count'] ?></span></div>
+            <div><div class="label">Prix unitaire</div><span class="availability"><?= number_format((float) $book['price'], 0, ',', ' ') ?> Ar</span></div>
+            <?php if ($canManage): ?>
+                <div><div class="label">Stock disponible</div><span class="availability"><?= (int) $book['stock'] ?> unité(s)</span></div>
+            <?php endif; ?>
         </div>
         <?php if ($book['description']): ?><h3>Description</h3><div class="description"><?= $e($book['description']) ?></div><?php endif; ?>
     </section>
 
-    <section class="card" aria-labelledby="copies">
-        <h2 id="copies">Exemplaires (<?= (int) $book['copy_count'] ?>)</h2>
-        <?php if ($book['copies']): ?>
-            <table><thead><tr><th>Code inventaire</th><th>État</th></tr></thead><tbody>
-            <?php foreach ($book['copies'] as $copy): ?>
-                <tr><td><?= $e($copy['inventory_code']) ?></td><td><?= $e(ucfirst($copy['status'])) ?></td></tr>
-            <?php endforeach; ?>
-            </tbody></table>
-        <?php else: ?><p>Aucun exemplaire enregistré pour ce livre.</p><?php endif; ?>
-    </section>
-
     <section class="card" aria-labelledby="history">
-        <h2 id="history">Historique des emprunts</h2>
-        <?php if ($book['loan_history']): ?>
-            <table><thead><tr><th>Prêt</th><th>Adhérent</th><th>Exemplaire</th><th>Emprunté le</th><th>À rendre le</th><th>Rendu le</th><th>État au retour</th></tr></thead><tbody>
-            <?php foreach ($book['loan_history'] as $loan): ?>
-                <tr><td><a href="/emprunts/<?= (int) $loan['loan_id'] ?>">#<?= (int) $loan['loan_id'] ?></a></td><td><?= $e($loan['first_name'] . ' ' . $loan['last_name']) ?></td><td><?= $e($loan['inventory_code']) ?></td><td><?= $date($loan['borrowed_at']) ?></td><td><?= $date($loan['due_at']) ?></td><td><?= $date($loan['returned_at']) ?></td><td><?= $loan['return_condition'] ? $e(ucfirst($loan['return_condition'])) : '—' ?></td></tr>
+        <h2 id="history">Historique des commandes</h2>
+        <?php if (!empty($book['order_history'])): ?>
+            <table><thead><tr><th>Commande</th><th>Client</th><th>Date</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th><th>Statut</th></tr></thead><tbody>
+            <?php foreach ($book['order_history'] as $row): ?>
+                <tr>
+                    <td><a href="/commandes/<?= (int) $row['order_id'] ?>">#<?= (int) $row['order_id'] ?></a></td>
+                    <td><?= $e($row['first_name'] . ' ' . $row['last_name']) ?></td>
+                    <td><?= $date($row['ordered_at']) ?></td>
+                    <td><?= (int) $row['quantity'] ?></td>
+                    <td><?= number_format((float) $row['unit_price'], 0, ',', ' ') ?> Ar</td>
+                    <td><?= number_format((float) $row['line_total'], 0, ',', ' ') ?> Ar</td>
+                    <td><?= $e($row['order_status']) ?></td>
+                </tr>
             <?php endforeach; ?>
             </tbody></table>
-        <?php else: ?><p>Aucun emprunt enregistré pour ce livre.</p><?php endif; ?>
+        <?php else: ?><p>Aucune commande enregistrée pour ce livre.</p><?php endif; ?>
     </section>
 </main>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 </html>

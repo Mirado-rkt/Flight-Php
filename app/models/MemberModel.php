@@ -64,50 +64,75 @@ class MemberModel extends BaseModel
         return $this->findById($memberId);
     }
 
-    /** Recherche par nom, prénom, adresse e-mail ou téléphone. */
-    public function search(string $term = '', int $limit = 10, int $offset = 0): array
-    {
+    /** Recherche par nom, prénom, adresse e-mail ou téléphone, avec filtre statut et tri serveur. */
+    public function search(
+        string $term = '',
+        ?int $isActive = null,
+        string $sort = 'last_name',
+        string $dir = 'asc',
+        int $limit = 10,
+        int $offset = 0
+    ): array {
         $limit = max(1, min($limit, 500));
         $offset = max(0, $offset);
-        $statement = $this->db->prepare(
-            'SELECT * FROM members
-             WHERE deleted_at IS NULL
-               AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)
-             ORDER BY last_name, first_name LIMIT ' . $limit . ' OFFSET ' . $offset
-        );
+
+        $sortMap = [
+            'last_name' => 'last_name',
+            'email' => 'email',
+            'registered_on' => 'registered_on',
+            'is_active' => 'is_active',
+        ];
+        $orderColumn = $sortMap[$sort] ?? 'last_name';
+        $direction = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $where = 'deleted_at IS NULL AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)';
         $like = '%' . $term . '%';
-        $statement->execute(['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like]);
+        $params = ['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like];
+        if ($isActive !== null) {
+            $where .= ' AND is_active = :is_active';
+            $params['is_active'] = $isActive;
+        }
+
+        $statement = $this->db->prepare(
+            "SELECT * FROM members
+             WHERE {$where}
+             ORDER BY {$orderColumn} {$direction}, first_name ASC
+             LIMIT {$limit} OFFSET {$offset}"
+        );
+        $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Historique des prêts utilisé par la fiche d'un adhérent. */
-    public function loansWithCounts(int $memberId): array
+    /** Historique des commandes utilisé par la fiche d'un client. */
+    public function ordersWithCounts(int $memberId): array
     {
         $statement = $this->db->prepare(
-            'SELECT l.*, u.full_name AS handled_by_name, COUNT(ll.id) AS copy_count,
-                    SUM(CASE WHEN ll.returned_at IS NULL THEN 1 ELSE 0 END) AS outstanding_count
-             FROM loans l
-             JOIN users u ON u.id = l.handled_by_user_id
-             LEFT JOIN loan_lines ll ON ll.loan_id = l.id
-             WHERE l.member_id = :member_id
-             GROUP BY l.id
-             ORDER BY l.borrowed_at DESC, l.id DESC'
+            'SELECT o.*, u.full_name AS user_name, COUNT(ol.id) AS line_count
+             FROM orders o
+             JOIN users u ON u.id = o.user_id
+             LEFT JOIN order_lines ol ON ol.order_id = o.id
+             WHERE o.member_id = :member_id AND o.deleted_at IS NULL
+             GROUP BY o.id
+             ORDER BY o.ordered_at DESC, o.id DESC'
         );
         $statement->execute(['member_id' => $memberId]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function countSearchResults(string $term = ''): int
+    public function countSearchResults(string $term = '', ?int $isActive = null): int
     {
-        $statement = $this->db->prepare(
-            'SELECT COUNT(*) FROM members
-             WHERE deleted_at IS NULL
-               AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)'
-        );
+        $where = 'deleted_at IS NULL AND (first_name LIKE :first_name OR last_name LIKE :last_name OR email LIKE :email OR phone LIKE :phone)';
         $like = '%' . $term . '%';
-        $statement->execute(['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like]);
+        $params = ['first_name' => $like, 'last_name' => $like, 'email' => $like, 'phone' => $like];
+        if ($isActive !== null) {
+            $where .= ' AND is_active = :is_active';
+            $params['is_active'] = $isActive;
+        }
+
+        $statement = $this->db->prepare("SELECT COUNT(*) FROM members WHERE {$where}");
+        $statement->execute($params);
 
         return (int) $statement->fetchColumn();
     }
@@ -121,5 +146,19 @@ class MemberModel extends BaseModel
              WHERE deleted_at IS NULL AND is_active = 1
              ORDER BY last_name, first_name'
         )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Vérifie si une adresse est déjà utilisée, y compris par une fiche archivée. */
+    public function emailExists(string $email, ?int $exceptId = null): bool
+    {
+        $sql = 'SELECT 1 FROM members WHERE email = :email COLLATE NOCASE';
+        $params = ['email' => $email];
+        if ($exceptId !== null) {
+            $sql .= ' AND id <> :id';
+            $params['id'] = $exceptId;
+        }
+        $statement = $this->db->prepare($sql . ' LIMIT 1');
+        $statement->execute($params);
+        return $statement->fetchColumn() !== false;
     }
 }
