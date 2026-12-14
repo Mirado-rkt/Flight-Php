@@ -34,6 +34,9 @@ Flight::route('GET /mot-de-passe-oublie', [$auth, 'showForgotPassword']);
 Flight::route('POST /mot-de-passe-oublie', [$auth, 'requestPasswordReset']);
 Flight::route('GET /reinitialiser-mot-de-passe', [$auth, 'showResetPassword']);
 Flight::route('POST /reinitialiser-mot-de-passe', [$auth, 'resetPassword']);
+Flight::route('GET /verifier-email', [$auth, 'verifyEmail']);
+Flight::route('GET /verification-email', [$auth, 'showEmailVerification']);
+Flight::route('POST /verification-email', [$auth, 'resendEmailVerification']);
 Flight::route('POST /connexion-rapide', [$auth, 'quickLogin']);
 Flight::route('POST /deconnexion', [$auth, 'logout']);
 

@@ -20,7 +20,7 @@
         <span>Librairie Ny Boky</span>
     </div>
     <h1>Créer un compte</h1>
-    <p class="muted">Les nouveaux comptes reçoivent le rôle utilisateur.</p>
+    <p class="muted">Les nouveaux comptes reçoivent le rôle utilisateur et doivent confirmer leur adresse e-mail.</p>
     <?php require __DIR__ . '/../partials/flash.php'; ?>
     <form method="post" action="/inscription">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">

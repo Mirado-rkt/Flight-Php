@@ -35,6 +35,7 @@
         <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
     </form>
     <p class="muted"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+    <p class="muted"><a href="/verification-email">Renvoyer un lien de vérification</a></p>
     <?php if (!empty($demoEnabled)): ?>
         <section class="auth-quick">
             <h2>Connexion rapide (démo)</h2>

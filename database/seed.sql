@@ -4,11 +4,11 @@
 PRAGMA foreign_keys = ON;
 BEGIN TRANSACTION;
 
-INSERT OR IGNORE INTO users (id, full_name, email, password_hash, role) VALUES
-    (1, 'Aina Rakoto', 'aina.utilisateur@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur'),
-    (2, 'Miora Andry', 'miora.gestionnaire@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'gestionnaire'),
-    (3, 'Tovo Rabe', 'tovo.admin@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrateur'),
-    (4, 'Koto Jean', 'koto.utilisateur@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur');
+INSERT OR IGNORE INTO users (id, full_name, email, password_hash, role, email_verified_at) VALUES
+    (1, 'Aina Rakoto', 'aina.utilisateur@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur', CURRENT_TIMESTAMP),
+    (2, 'Miora Andry', 'miora.gestionnaire@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'gestionnaire', CURRENT_TIMESTAMP),
+    (3, 'Tovo Rabe', 'tovo.admin@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrateur', CURRENT_TIMESTAMP),
+    (4, 'Koto Jean', 'koto.utilisateur@bibliotheque.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur', CURRENT_TIMESTAMP);
 
 INSERT OR IGNORE INTO members (id, user_id, first_name, last_name, email, phone, address, registered_on) VALUES
     (1, 1, 'Aina', 'Rakoto', 'aina.utilisateur@bibliotheque.test', '+261 34 00 000 01', 'Antananarivo', '2026-09-12'),

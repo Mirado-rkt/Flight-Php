@@ -6,6 +6,8 @@ use app\models\MemberModel;
 use app\models\UserModel;
 use app\services\AuthService;
 use app\services\CsrfService;
+use app\services\EmailVerificationService;
+use app\services\Flash;
 use app\services\PasswordResetService;
 use Flight;
 use InvalidArgumentException;
@@ -16,12 +18,68 @@ class AuthController
 {
     private function service(): AuthService
     {
+        $this->emailVerificationService();
         return new AuthService(new UserModel(Flight::db()));
     }
 
     private function passwordResetService(): PasswordResetService
     {
         return new PasswordResetService(Flight::db());
+    }
+
+    private function emailVerificationService(): EmailVerificationService
+    {
+        return new EmailVerificationService(Flight::db());
+    }
+
+    public function verifyEmail(): void
+    {
+        $token = is_string($_GET['token'] ?? null) ? $_GET['token'] : '';
+        $verified = $this->emailVerificationService()->verify($token);
+        if ($verified === null) {
+            $_SESSION['flash_error'] = 'Ce lien est invalide ou a expiré. Demandez un nouveau lien.';
+            Flight::redirect('/verification-email');
+            return;
+        }
+        if ($verified['purpose'] === 'change' && isset($_SESSION['user']['id']) && (int) $_SESSION['user']['id'] === $verified['user_id']) {
+            $_SESSION['user']['email'] = $verified['email'];
+            Flash::set('success', 'Votre nouvelle adresse e-mail est confirmée.');
+            Flight::redirect('/mon-profil');
+            return;
+        }
+        $_SESSION['flash_success'] = $verified['purpose'] === 'change'
+            ? 'Votre nouvelle adresse e-mail est confirmée.'
+            : 'Votre adresse e-mail est confirmée. Vous pouvez vous connecter.';
+        Flight::redirect('/connexion');
+    }
+
+    public function showEmailVerification(): void
+    {
+        Flight::render('auth/resend-verification', [
+            'csrf' => CsrfService::token(), 'error' => $this->takeFlash(),
+            'success' => $_SESSION['email_verification_success'] ?? null,
+        ]);
+        unset($_SESSION['email_verification_success']);
+    }
+
+    public function resendEmailVerification(): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(422);
+            Flight::render('auth/resend-verification', [
+                'csrf' => CsrfService::token(), 'error' => 'Votre session a expiré. Rechargez puis réessayez.', 'success' => null,
+            ]);
+            return;
+        }
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+        $link = filter_var($email, FILTER_VALIDATE_EMAIL) ? $this->emailVerificationService()->resend($email) : null;
+        $_SESSION['email_verification_success'] = 'Si cette adresse correspond à un compte en attente, un lien de vérification a été envoyé.';
+        if ($link !== null && (getenv('APP_ENV') ?: 'development') !== 'production') {
+            $_SESSION['email_verification_demo_link'] = $link;
+        } else {
+            unset($_SESSION['email_verification_demo_link']);
+        }
+        Flight::redirect('/verification-email');
     }
 
     public function showForgotPassword(): void
@@ -118,6 +176,7 @@ class AuthController
             return;
         }
         try {
+            $verification = $this->emailVerificationService();
             $user = $this->service()->register(
                 is_string($_POST['full_name'] ?? null) ? $_POST['full_name'] : '',
                 is_string($_POST['email'] ?? null) ? $_POST['email'] : '',
@@ -125,8 +184,12 @@ class AuthController
                 is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : ''
             );
             (new MemberModel(Flight::db()))->ensureForUser($user);
-            $this->startUserSession($user);
-            Flight::redirect('/books');
+            $link = $verification->issue((int) $user['id'], $user['email'], 'registration');
+            $_SESSION['email_verification_success'] = 'Compte créé. Confirmez votre adresse e-mail avant de vous connecter.';
+            if ((getenv('APP_ENV') ?: 'development') !== 'production') {
+                $_SESSION['email_verification_demo_link'] = $link;
+            }
+            Flight::redirect('/verification-email');
         } catch (InvalidArgumentException $exception) {
             $this->renderRegister($exception->getMessage());
         } catch (PDOException $exception) {

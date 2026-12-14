@@ -8,7 +8,7 @@ use PDO;
 class UserModel extends BaseModel
 {
     protected string $table = 'users';
-    protected array $fillable = ['full_name', 'email', 'password_hash', 'role', 'is_active'];
+    protected array $fillable = ['full_name', 'email', 'password_hash', 'role', 'is_active', 'email_verified_at'];
 
     /** Recherche d'un compte par e-mail, sans distinction de casse. */
     public function findByEmail(string $email, ?int $exceptId = null): ?array
@@ -39,6 +39,7 @@ class UserModel extends BaseModel
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
             'role' => $role,
             'is_active' => 1,
+            'email_verified_at' => null,
         ]);
     }
 
@@ -46,7 +47,7 @@ class UserModel extends BaseModel
     public function verifyPassword(string $email, string $password): ?array
     {
         $user = $this->findByEmail($email);
-        if ($user === null || (int) $user['is_active'] !== 1 || !password_verify($password, $user['password_hash'])) {
+        if ($user === null || (int) $user['is_active'] !== 1 || empty($user['email_verified_at']) || !password_verify($password, $user['password_hash'])) {
             return null;
         }
 

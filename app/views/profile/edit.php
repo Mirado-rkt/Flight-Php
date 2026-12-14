@@ -17,6 +17,9 @@ $errors = $errors ?? [];
     <?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => 'Mon profil']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Mon profil</h1>
     <?php require __DIR__ . '/../partials/flash.php'; ?>
+    <?php if (!empty($verificationLink)): ?>
+        <p class="flash-msg flash-success" role="status">Envoi simulé. <a href="<?= htmlspecialchars($verificationLink, ENT_QUOTES, 'UTF-8') ?>">Confirmer la nouvelle adresse e-mail</a></p>
+    <?php endif; ?>
     <form class="card" method="post" action="/mon-profil">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">

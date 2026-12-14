@@ -75,16 +75,16 @@ Après changement du mot de passe, il est supprimé et ne peut donc pas servir u
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-14 | ETU à renseigner |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-14 | ETU à renseigner |
+| Renvoi possible du lien | [x] | 2026-12-14 | ETU à renseigner |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-14 | ETU à renseigner |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-14 | ETU à renseigner |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-14 | ETU à renseigner |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Un compte dont l'adresse n'est pas vérifiée ne peut pas se connecter. La confirmation est requise avant l'accès au catalogue, au profil et aux commandes afin de s'assurer que l'utilisateur contrôle l'adresse fournie. Les comptes présents avant l'ajout de cette règle sont considérés comme déjà vérifiés pour préserver leur accès.
 
 ---
 

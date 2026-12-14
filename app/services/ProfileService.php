@@ -7,7 +7,12 @@ use app\models\UserModel;
 class ProfileService
 {
     private UserModel $users;
-    public function __construct(UserModel $users) { $this->users = $users; }
+    private EmailVerificationService $emailVerification;
+    public function __construct(UserModel $users, EmailVerificationService $emailVerification)
+    {
+        $this->users = $users;
+        $this->emailVerification = $emailVerification;
+    }
 
     public function update(int $userId, array $input): array
     {
@@ -52,9 +57,16 @@ class ProfileService
         $data = ['full_name' => $name ?? '', 'email' => $email ?? ''];
         if ($errors !== []) { return ['missing' => false, 'errors' => $errors, 'data' => $data]; }
 
-        $updates = ['full_name' => $name, 'email' => $email];
+        $emailChanged = strcasecmp($email, $user['email']) !== 0;
+        $updates = ['full_name' => $name];
         if ($changePassword) { $updates['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT); }
         $this->users->update($userId, $updates);
-        return ['missing' => false, 'errors' => [], 'data' => $data];
+        $link = $emailChanged ? $this->emailVerification->requestEmailChange($userId, $email) : null;
+        return [
+            'missing' => false, 'errors' => [],
+            'data' => ['full_name' => $name, 'email' => $user['email']],
+            'pending_email' => $emailChanged ? $email : null,
+            'verification_link' => $link,
+        ];
     }
 }
