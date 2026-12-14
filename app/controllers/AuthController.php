@@ -6,6 +6,7 @@ use app\models\MemberModel;
 use app\models\UserModel;
 use app\services\AuthService;
 use app\services\CsrfService;
+use app\services\PasswordResetService;
 use Flight;
 use InvalidArgumentException;
 use PDOException;
@@ -16,6 +17,85 @@ class AuthController
     private function service(): AuthService
     {
         return new AuthService(new UserModel(Flight::db()));
+    }
+
+    private function passwordResetService(): PasswordResetService
+    {
+        return new PasswordResetService(Flight::db());
+    }
+
+    public function showForgotPassword(): void
+    {
+        Flight::render('auth/forgot-password', [
+            'csrf' => CsrfService::token(),
+            'success' => $_SESSION['password_reset_success'] ?? null,
+            'error' => null,
+        ]);
+        unset($_SESSION['password_reset_success']);
+    }
+
+    public function requestPasswordReset(): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(422);
+            Flight::render('auth/forgot-password', [
+                'csrf' => CsrfService::token(), 'success' => null,
+                'error' => 'Votre session a expiré. Rechargez le formulaire puis réessayez.',
+            ]);
+            return;
+        }
+
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+        $link = null;
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
+            $link = $this->passwordResetService()->request($email);
+        }
+
+        $_SESSION['password_reset_success'] = 'Si cette adresse correspond à un compte actif, un lien de réinitialisation a été envoyé.';
+        if ($link !== null && (getenv('APP_ENV') ?: 'development') !== 'production') {
+            $_SESSION['password_reset_demo_link'] = $link;
+        } else {
+            unset($_SESSION['password_reset_demo_link']);
+        }
+        Flight::redirect('/mot-de-passe-oublie');
+    }
+
+    public function showResetPassword(): void
+    {
+        $token = is_string($_GET['token'] ?? null) ? $_GET['token'] : '';
+        Flight::render('auth/reset-password', [
+            'csrf' => CsrfService::token(), 'token' => $token,
+            'error' => $this->takeFlash(), 'success' => null,
+        ]);
+    }
+
+    public function resetPassword(): void
+    {
+        $token = is_string($_POST['token'] ?? null) ? $_POST['token'] : '';
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        $confirmation = is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : '';
+        $error = null;
+
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            $error = 'Votre session a expiré. Rechargez le formulaire puis réessayez.';
+        } elseif (strlen($password) < 8 || strlen($password) > 4096) {
+            $error = 'Le mot de passe doit contenir entre 8 et 4096 caractères.';
+        } elseif ($password !== $confirmation) {
+            $error = 'Les deux mots de passe ne correspondent pas.';
+        } elseif (!$this->passwordResetService()->consume($token, $password)) {
+            $error = 'Ce lien est invalide ou a expiré. Demandez un nouveau lien.';
+        }
+
+        if ($error !== null) {
+            Flight::response()->status(422);
+            Flight::render('auth/reset-password', [
+                'csrf' => CsrfService::token(), 'token' => $token, 'error' => $error, 'success' => null,
+            ]);
+            return;
+        }
+
+        $_SESSION['flash_success'] = 'Votre mot de passe a été modifié. Vous pouvez vous connecter.';
+        Flight::redirect('/connexion');
     }
 
     public function showRegister(): void
@@ -65,6 +145,7 @@ class AuthController
         Flight::render('auth/login', [
             'csrf' => CsrfService::token(),
             'error' => $this->takeFlash(),
+            'success' => $this->takeSuccessFlash(),
             'demoEnabled' => (getenv('APP_ENV') ?: 'development') !== 'production',
         ]);
     }
@@ -178,6 +259,13 @@ class AuthController
     {
         $message = $_SESSION['flash_error'] ?? null;
         unset($_SESSION['flash_error']);
+        return $message;
+    }
+
+    private function takeSuccessFlash(): ?string
+    {
+        $message = $_SESSION['flash_success'] ?? null;
+        unset($_SESSION['flash_success']);
         return $message;
     }
 }

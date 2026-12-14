@@ -21,7 +21,7 @@
     </div>
     <h1>Connexion</h1>
     <p class="muted">Accédez au catalogue des livres et au suivi de vos commandes.</p>
-    <?php require __DIR__ . '/../partials/flash.php'; ?>
+    <?php $success = $success ?? null; require __DIR__ . '/../partials/flash.php'; ?>
     <form method="post" action="/connexion">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">
@@ -34,6 +34,7 @@
         </div>
         <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
     </form>
+    <p class="muted"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
     <?php if (!empty($demoEnabled)): ?>
         <section class="auth-quick">
             <h2>Connexion rapide (démo)</h2>

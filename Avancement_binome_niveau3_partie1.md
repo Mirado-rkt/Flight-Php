@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 2026-12-14 | |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-14 |  |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-14 |  |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-14 |  |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-14 |  |
+| Message identique que le compte existe ou non | [x] | 2026-12-14 |  |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-14 | |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 1 heure pour limiter la durée d'utilisation d'un lien intercepté tout en laissant le temps de consulter l'e-mail.
+- Jeton stocké en clair ou haché, avec la raison : Haché en SHA-256 en base ; seul le jeton aléatoire brut figure dans le lien.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Envoi simulé en développement, avec lien affiché après une demande valide ; aucun lien de démonstration en production.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton expire après une heure pour réduire le risque lié à un lien intercepté.
+Il est stocké sous forme hachée afin qu'une lecture de la base ne révèle pas un lien utilisable.
+Après changement du mot de passe, il est supprimé et ne peut donc pas servir une seconde fois.
 
 ---
 

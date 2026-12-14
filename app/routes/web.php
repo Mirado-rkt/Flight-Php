@@ -30,6 +30,10 @@ Flight::route('GET /inscription', [$auth, 'showRegister']);
 Flight::route('POST /inscription', [$auth, 'register']);
 Flight::route('GET /connexion', [$auth, 'showLogin']);
 Flight::route('POST /connexion', [$auth, 'login']);
+Flight::route('GET /mot-de-passe-oublie', [$auth, 'showForgotPassword']);
+Flight::route('POST /mot-de-passe-oublie', [$auth, 'requestPasswordReset']);
+Flight::route('GET /reinitialiser-mot-de-passe', [$auth, 'showResetPassword']);
+Flight::route('POST /reinitialiser-mot-de-passe', [$auth, 'resetPassword']);
 Flight::route('POST /connexion-rapide', [$auth, 'quickLogin']);
 Flight::route('POST /deconnexion', [$auth, 'logout']);
 
