@@ -177,6 +177,7 @@ Flight::map('error', function (\Throwable $exception) {
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 require __DIR__ . '/../app/routes/web.php';
+require __DIR__ . '/../app/api/routes.php';
 Flight::start();
 /*
  .----..---.  .--.  .----.  .---.     .---. .-. .-.  .--.  .---.    .----. .-. .-..----. .----..-.  .-.

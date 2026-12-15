@@ -194,8 +194,9 @@ Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON
 ### Questions
 
 1. Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
+-> API renvoie `200 OK` avec un tableau JSON vide []
 2. Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?
-
+-> La réponse API partage avec la page `/commandes` les informations principales des commandes : identifiant, client, montant, statut et date. La page HTML ajoute la mise en forme, la navigation et les actions disponibles selon le rôle. L’API renvoie ces données en JSON et n’inclut pas les lignes de commande ni l’historique des statuts.
 **Commit** : `feat(api): GET /api/v1/commandes`
 
 ---

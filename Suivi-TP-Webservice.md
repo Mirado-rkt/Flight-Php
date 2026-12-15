@@ -13,9 +13,9 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
+| 0 | Préparation | Fait | | |
+| 1 | Isoler le modèle | Fait | | |
+| 2 | Première route API v1 | Fait | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -32,10 +32,29 @@
 
 Collez, pour chaque partie terminée, la commande `curl` utilisée et les premières lignes de la réponse (code de statut compris).
 
+### Partie 1 — Isoler le modèle
+
+Vérification : aucune requête SQL ni appel PDO (`query`/`prepare`) dans `app/routes` et `app/views`. Les opérations de commandes utilisent déjà `OrderModel`, `OrderLineModel` et les méthodes CRUD de `BaseModel`. La partie 1 est donc satisfaite sans créer un modèle `CommandeModel` en doublon. Recherche effectuée avec `rg` dans les routes et les vues.
+
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+curl.exe -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Date: Tue, 15 Dec 2026 08:24:14 GMT
+Connection: close
+Content-Type: application/json
+
+[{"id":3,"client":"Aina Rakoto","montant":22000,"statut":"envoyee","date_cmd":"2026-12-08"},{"id":2,"client":"Koto Jean","montant":45000,"statut":"traitee","date_cmd":"2026-12-04"},{"id":1,"client":"Aina Rakoto","montant":70000,"statut":"traitee","date_cmd":"2026-12-02"}]
+
+curl -i http://localhost:8000/api/v1/commandes/999999
+HTTP/1.1 404 Not Found
+{"erreur":"Commande introuvable."}
+
+Vérification de non-régression web après ajout de l'API :
+curl -b <cookie-jar> -i http://localhost:8000/commandes
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
 ```
 
 ### Partie 3 — 404 JSON
