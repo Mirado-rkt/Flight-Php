@@ -113,6 +113,39 @@ class OrderService
         return ['status' => 200, 'order' => $order];
     }
 
+    /** Met à jour les champs non calculés d'une commande envoyée appartenant à l'utilisateur indiqué. */
+    public function updateApiDetails(int $orderId, array $currentUser, array $input): array
+    {
+        $order = $this->orders->findById($orderId);
+        if ($order === null) { return ['status' => 404, 'error' => 'Commande introuvable.']; }
+        if (($currentUser['role'] ?? '') !== 'utilisateur' || (int) $order['user_id'] !== (int) ($currentUser['id'] ?? 0)) {
+            return ['status' => 403, 'error' => 'Vous ne pouvez modifier que vos propres commandes.'];
+        }
+        if ($order['status'] !== 'envoyee') {
+            return ['status' => 422, 'error' => 'Seule une commande envoyée peut être modifiée.'];
+        }
+        $allowedFields = ['date_cmd', 'notes'];
+        if (array_diff(array_keys($input), $allowedFields) !== []) {
+            return ['status' => 400, 'error' => 'Seuls date_cmd et notes peuvent être modifiés.'];
+        }
+        $updates = [];
+        if (array_key_exists('date_cmd', $input)) {
+            if (!is_string($input['date_cmd']) || !$this->isValidDate($input['date_cmd'])) {
+                return ['status' => 400, 'error' => 'date_cmd doit être une date valide au format AAAA-MM-JJ.'];
+            }
+            $updates['ordered_at'] = $input['date_cmd'];
+        }
+        if (array_key_exists('notes', $input)) {
+            if (!is_string($input['notes']) || mb_strlen($input['notes']) > 1000) {
+                return ['status' => 400, 'error' => 'notes doit être un texte de 1000 caractères maximum.'];
+            }
+            $updates['notes'] = trim($input['notes']) === '' ? null : trim($input['notes']);
+        }
+        if ($updates === []) { return ['status' => 400, 'error' => 'Aucun champ modifiable fourni.']; }
+        $this->orders->update($orderId, $updates);
+        return ['status' => 200, 'error' => null];
+    }
+
     /** Archive une commande sans supprimer ses lignes ni son historique. */
     public function archive(int $orderId, array $currentUser): bool
     {

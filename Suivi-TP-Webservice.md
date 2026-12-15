@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | Fait | | |
 | 2 | Première route API v1 | Fait | | |
 | 3 | Codes HTTP et erreurs JSON | Fait | | |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 4 | POST, PUT, DELETE | Fait | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
@@ -69,12 +69,27 @@ Content-Type: application/json
 Contrôle de non-régression : une URL web inexistante conserve la réponse 404 HTML.
 ```
 
-### Partie 4 — POST / PUT / DELETE
+### Partie 4 � POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
-```
+curl.exe -i -X POST http://localhost:8000/api/v1/commandes `
+  -H "Content-Type: application/json" `
+  -d '{"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}'
+HTTP/1.1 201 Created
+Location: /api/v1/commandes/1
+Content-Type: application/json
+{"id":1,"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}
 
+curl.exe -i -X PUT http://localhost:8000/api/v1/commandes/1 `
+  -H "Content-Type: application/json" `
+  -d '{"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}'
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"id":1,"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}
+
+curl.exe -i -X DELETE http://localhost:8000/api/v1/commandes/1
+HTTP/1.1 204 No Content
+```
 ### Partie 5 — Validation (400)
 
 ```
