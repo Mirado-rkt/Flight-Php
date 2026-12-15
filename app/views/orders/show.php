@@ -60,6 +60,24 @@ $canModify = $isSent && !$isStaff && (int) $order['user_id'] === (int) ($user['i
     </section>
 
     <section class="card">
+        <h2>Historique des statuts</h2>
+        <?php if (empty($order['status_history'])): ?>
+            <p class="muted">Aucun changement de statut enregistré depuis la création de la commande.</p>
+        <?php else: ?>
+            <ol class="status-history">
+                <?php foreach ($order['status_history'] as $change): ?>
+                    <li>
+                        <strong><?= $e($statusLabels[$change['old_status']] ?? $change['old_status']) ?></strong>
+                        <span aria-hidden="true">→</span>
+                        <strong><?= $e($statusLabels[$change['new_status']] ?? $change['new_status']) ?></strong>
+                        <span class="muted">le <?= $e(date('d/m/Y à H:i', strtotime($change['created_at']))) ?> par <?= $e($change['user_name'] ?? 'Compte supprimé') ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php endif; ?>
+    </section>
+
+    <section class="card">
         <h2>Lignes de commande</h2>
         <?php if (empty($order['lines'])): ?>
             <div class="empty-state">

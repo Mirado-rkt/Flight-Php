@@ -112,16 +112,18 @@ Après changement du mot de passe, il est supprimé et ne peut donc pas servir u
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 2026-12-15 | ETU à renseigner |
+| Enregistrement automatique à chaque changement de statut | [x] | 2026-12-15 | ETU à renseigner |
+| Affichage chronologique dans le détail d'une commande | [x] | 2026-12-15 | ETU à renseigner |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 2026-12-15 | ETU à renseigner |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| envoyée | traitée ou annulée | Gestionnaire ou administrateur |
+| traitée | annulée | Gestionnaire ou administrateur |
+| annulée | Aucune transition autorisée | Aucune |
 
 ---
 

@@ -6,6 +6,7 @@ use app\models\BookModel;
 use app\models\MemberModel;
 use app\models\OrderLineModel;
 use app\models\OrderModel;
+use app\models\OrderStatusHistoryModel;
 use DateTimeImmutable;
 use PDO;
 use RuntimeException;
@@ -20,6 +21,7 @@ class OrderService
     private OrderLineModel $lines;
     private BookModel $books;
     private MemberModel $members;
+    private OrderStatusHistoryModel $statusHistory;
 
     public function __construct(
         PDO $db,
@@ -33,6 +35,20 @@ class OrderService
         $this->lines = $lines;
         $this->books = $books;
         $this->members = $members;
+        $this->statusHistory = new OrderStatusHistoryModel($db);
+        $this->db->exec(
+            "CREATE TABLE IF NOT EXISTS order_status_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER NOT NULL,
+                old_status TEXT NOT NULL CHECK (old_status IN ('envoyee', 'traitee', 'annulee')),
+                new_status TEXT NOT NULL CHECK (new_status IN ('envoyee', 'traitee', 'annulee')),
+                user_id INTEGER,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+            )"
+        );
+        $this->db->exec('CREATE INDEX IF NOT EXISTS idx_order_status_history_order_time ON order_status_history(order_id, created_at, id)');
     }
 
     /** Liste les commandes visibles par l'utilisateur avec recherche, filtres, tri et pagination. */
@@ -92,6 +108,7 @@ class OrderService
         }
 
         $order['lines'] = $this->lines->forOrder($orderId);
+        $order['status_history'] = $this->statusHistory->forOrder($orderId);
 
         return ['status' => 200, 'order' => $order];
     }
@@ -402,35 +419,33 @@ class OrderService
         if (!in_array($newStatus, self::STATUSES, true)) {
             return ['status' => 422, 'error' => 'Statut demandé invalide.'];
         }
-
-        $order = $this->orders->findById($orderId);
-        if ($order === null) {
-            return ['status' => 404, 'error' => 'Commande introuvable.'];
-        }
-
         $isStaff = in_array($currentUser['role'] ?? '', ['gestionnaire', 'administrateur'], true);
         if (!$isStaff) {
             return ['status' => 403, 'error' => 'Seul un gestionnaire peut valider ou annuler une commande.'];
         }
-
-        $currentStatus = $order['status'];
-        if ($newStatus === 'traitee' && $currentStatus !== 'envoyee') {
-            return ['status' => 422, 'error' => 'Seule une commande envoyée peut être validée (traitée).'];
-        }
-        if ($newStatus === 'annulee' && !in_array($currentStatus, ['envoyee', 'traitee'], true)) {
-            return ['status' => 422, 'error' => 'Cette commande est déjà annulée.'];
-        }
-        if ($newStatus === 'envoyee') {
-            return ['status' => 422, 'error' => 'Transition de statut non autorisée.'];
-        }
-
-        $lines = $this->lines->forOrder($orderId);
-        if ($newStatus === 'traitee' && $lines === []) {
-            return ['status' => 422, 'error' => 'Impossible de valider une commande sans aucune ligne.'];
-        }
-
         $this->db->beginTransaction();
         try {
+            $order = $this->orders->findById($orderId);
+            if ($order === null) {
+                $this->db->rollBack();
+                return ['status' => 404, 'error' => 'Commande introuvable.'];
+            }
+            $currentStatus = $order['status'];
+            $allowedTransitions = [
+                'envoyee' => ['traitee', 'annulee'],
+                'traitee' => ['annulee'],
+                'annulee' => [],
+            ];
+            if (!in_array($newStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
+                $this->db->rollBack();
+                return ['status' => 422, 'error' => 'Transition de statut non autorisée.'];
+            }
+
+            $lines = $this->lines->forOrder($orderId);
+            if ($newStatus === 'traitee' && $lines === []) {
+                $this->db->rollBack();
+                return ['status' => 422, 'error' => 'Impossible de valider une commande sans aucune ligne.'];
+            }
             if ($newStatus === 'traitee') {
                 foreach ($lines as $line) {
                     if (!$this->books->decrementStock((int) $line['book_id'], (int) $line['quantity'])) {
@@ -444,6 +459,12 @@ class OrderService
             }
 
             $this->orders->update($orderId, ['status' => $newStatus]);
+            $this->statusHistory->record(
+                $orderId,
+                $currentStatus,
+                $newStatus,
+                (int) $currentUser['id']
+            );
             $this->db->commit();
         } catch (Throwable $exception) {
             if ($this->db->inTransaction()) {
