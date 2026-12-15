@@ -96,15 +96,15 @@ ORDER BY b.stock ASC, b.title ASC;
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-15 | ETU à renseigner |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-15 | ETU à renseigner |
+| Activation et désactivation des notifications | [x] | 2026-12-15 | ETU à renseigner |
+| Préférences enregistrées côté serveur | [x] | 2026-12-15 | ETU à renseigner |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-15 | ETU à renseigner |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les préférences sont enregistrées dans une table SQL associée à l’identifiant du compte. Les textes traduits sont regroupés dans `Translations.php` afin de garder les libellés d’interface séparés des vues et de faciliter l’ajout d’autres langues.
 
 ---
 

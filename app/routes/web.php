@@ -7,6 +7,7 @@ use app\controllers\CategoryController;
 use app\controllers\DashboardController;
 use app\controllers\MemberController;
 use app\controllers\OrderController;
+use app\controllers\PreferenceController;
 use app\controllers\ProfileController;
 use app\controllers\TrashController;
 use app\controllers\UserController;
@@ -22,6 +23,7 @@ $orders = new OrderController();
 $profile = new ProfileController();
 $trash = new TrashController();
 $users = new UserController();
+$preferences = new PreferenceController();
 
 $allRoles = ['utilisateur', 'gestionnaire', 'administrateur'];
 $staffRoles = ['gestionnaire', 'administrateur'];
@@ -42,6 +44,8 @@ Flight::route('GET /reinitialiser-mot-de-passe', [$auth, 'showResetPassword']);
 Flight::route('POST /reinitialiser-mot-de-passe', [$auth, 'resetPassword']);
 Flight::route('POST /connexion-rapide', [$auth, 'quickLogin']);
 Flight::route('POST /deconnexion', [$auth, 'logout']);
+Flight::route('GET /mes-preferences', [$preferences, 'show']);
+Flight::route('POST /mes-preferences', [$preferences, 'update']);
 
 Flight::route('GET /mon-espace', function () use ($allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) {

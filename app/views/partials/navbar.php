@@ -27,15 +27,15 @@ $navItem = static function (string $href, string $label, string $key) use ($navA
         </button>
         <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
             <div class="app-nav-links">
-                <?php if ($navAdmin): ?><?= $navItem('/tableau-de-bord', 'Tableau de bord', 'dashboard') ?><?php endif; ?>
-                <?= $navItem('/books', 'Livres', 'books') ?>
-                <?= $navItem('/categories', 'Catégories', 'categories') ?>
-                <?= $navItem('/commandes', $navStaff ? 'Commandes' : 'Mes commandes', 'orders') ?>
+                <?php if ($navAdmin): ?><?= $navItem('/tableau-de-bord', \app\services\Translations::text('Tableau de bord'), 'dashboard') ?><?php endif; ?>
+                <?= $navItem('/books', \app\services\Translations::text('Livres'), 'books') ?>
+                <?= $navItem('/categories', \app\services\Translations::text('Catégories'), 'categories') ?>
+                <?= $navItem('/commandes', \app\services\Translations::text($navStaff ? 'Commandes' : 'Mes commandes'), 'orders') ?>
                 <?php if ($navRole === 'utilisateur'): ?>
-                    <?= $navItem('/panier', 'Mon panier', 'cart') ?>
+                    <?= $navItem('/panier', \app\services\Translations::text('Mon panier'), 'cart') ?>
                 <?php endif; ?>
                 <?php if ($navStaff): ?>
-                    <?= $navItem('/members', 'Clients', 'members') ?>
+                    <?= $navItem('/members', \app\services\Translations::text('Clients'), 'members') ?>
                     <?= $navItem('/livres/nouveau', '+ Livre', 'books-create') ?>
                     <?= $navItem('/categories/nouvelle', '+ Catégorie', 'categories-create') ?>
                     <?= $navItem('/adherents/nouveau', '+ Client', 'members-create') ?>
@@ -45,14 +45,15 @@ $navItem = static function (string $href, string $label, string $key) use ($navA
                     <?= $navItem('/corbeille', 'Corbeille', 'trash') ?>
                     <?= $navItem('/admin/journal', 'Journal', 'audit') ?>
                 <?php endif; ?>
-                <?= $navItem('/mon-profil', 'Mon profil', 'profile') ?>
+                <?= $navItem('/mes-preferences', \app\services\Translations::text('Préférences'), 'preferences') ?>
+                <?= $navItem('/mon-profil', \app\services\Translations::text('Mon profil'), 'profile') ?>
             </div>
             <?php if ($navUser !== []): ?>
                 <div class="app-nav-user">
                     <span><?= $navEsc($navUser['full_name'] ?? '') ?> (<?= $navEsc($navRole) ?>)</span>
                     <form class="app-nav-logout" method="post" action="/deconnexion">
                         <input type="hidden" name="_csrf" value="<?= $navEsc(\app\services\CsrfService::token()) ?>">
-                        <button type="submit">Déconnexion</button>
+                        <button type="submit"><?= $navEsc(\app\services\Translations::text('Déconnexion')) ?></button>
                     </form>
                 </div>
             <?php endif; ?>

@@ -312,6 +312,7 @@ class AuthController
             'role' => $user['role'],
         ];
         $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+        $_SESSION['user_preferences'] = (new \app\services\UserPreferenceService(Flight::db()))->get((int) $user['id']);
     }
 
     private function renderLogin(string $error): void
