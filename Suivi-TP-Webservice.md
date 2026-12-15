@@ -69,26 +69,27 @@ Content-Type: application/json
 Contrôle de non-régression : une URL web inexistante conserve la réponse 404 HTML.
 ```
 
-### Partie 4 � POST / PUT / DELETE
+### Partie 4 � POST / PUT / DELETE
 
 ```
-curl.exe -i -X POST http://localhost:8000/api/v1/commandes `
-  -H "Content-Type: application/json" `
-  -d '{"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}'
+curl -i -X POST http://localhost:8000/api/v1/commandes -H "Content-Type: application/json" -d '{"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}'
 HTTP/1.1 201 Created
-Location: /api/v1/commandes/1
+Location: /api/v1/commandes/4
 Content-Type: application/json
-{"id":1,"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}
+{"id":4,"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}
 
-curl.exe -i -X PUT http://localhost:8000/api/v1/commandes/1 `
-  -H "Content-Type: application/json" `
-  -d '{"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}'
+curl -i -X PUT http://localhost:8000/api/v1/commandes/4 -H "Content-Type: application/json" -d '{"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}'
 HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 10:40:27 GMT
+Pragma: no-cache
 Content-Type: application/json
-{"id":1,"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}
+{"id":4,"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}
 
-curl.exe -i -X DELETE http://localhost:8000/api/v1/commandes/1
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/4
 HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 10:41:19 GMT
 ```
 ### Partie 5 — Validation (400)
 
