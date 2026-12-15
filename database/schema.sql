@@ -3,16 +3,30 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS users (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    full_name     TEXT NOT NULL CHECK (length(trim(full_name)) > 0),
-    email         TEXT NOT NULL COLLATE NOCASE UNIQUE
-                  CHECK (length(trim(email)) BETWEEN 5 AND 254),
-    password_hash TEXT NOT NULL CHECK (length(password_hash) >= 20),
-    role          TEXT NOT NULL CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
-    is_active     INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name         TEXT NOT NULL CHECK (length(trim(full_name)) > 0),
+    email             TEXT NOT NULL COLLATE NOCASE UNIQUE
+                      CHECK (length(trim(email)) BETWEEN 5 AND 254),
+    pending_email     TEXT COLLATE NOCASE,
+    email_verified_at TEXT,
+    password_hash     TEXT NOT NULL CHECK (length(password_hash) >= 20),
+    role              TEXT NOT NULL CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
+    is_active         INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL,
+    target_email TEXT NOT NULL COLLATE NOCASE,
+    token_hash   TEXT NOT NULL UNIQUE,
+    expires_at   TEXT NOT NULL,
+    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_tokens_hash ON email_verification_tokens(token_hash);
 
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

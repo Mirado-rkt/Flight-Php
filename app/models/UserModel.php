@@ -8,7 +8,7 @@ use PDO;
 class UserModel extends BaseModel
 {
     protected string $table = 'users';
-    protected array $fillable = ['full_name', 'email', 'password_hash', 'role', 'is_active'];
+    protected array $fillable = ['full_name', 'email', 'pending_email', 'email_verified_at', 'password_hash', 'role', 'is_active'];
 
     /** Recherche d'un compte par e-mail, sans distinction de casse. */
     public function findByEmail(string $email, ?int $exceptId = null): ?array

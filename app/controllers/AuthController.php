@@ -6,6 +6,8 @@ use app\models\MemberModel;
 use app\models\UserModel;
 use app\services\AuthService;
 use app\services\CsrfService;
+use app\services\EmailVerificationService;
+use app\services\Flash;
 use app\services\PasswordResetService;
 use Flight;
 use InvalidArgumentException;
@@ -125,8 +127,14 @@ class AuthController
                 is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : ''
             );
             (new MemberModel(Flight::db()))->ensureForUser($user);
+            $link = (new EmailVerificationService(Flight::db(), new UserModel(Flight::db())))
+                ->createToken((int) $user['id'], (string) $user['email']);
             $this->startUserSession($user);
-            Flight::redirect('/books');
+            if ($this->isDemoAuthAllowed()) {
+                $_SESSION['email_verification_demo_link'] = $link;
+            }
+            Flash::set('success', 'Compte créé. Un lien de vérification a été envoyé à votre adresse e-mail.');
+            Flight::redirect('/mon-profil');
         } catch (InvalidArgumentException $exception) {
             $this->renderRegister($exception->getMessage());
         } catch (PDOException $exception) {
@@ -134,6 +142,60 @@ class AuthController
         } catch (Throwable $exception) {
             $this->renderRegister('Une erreur est survenue pendant la création du compte.');
         }
+    }
+
+    public function verifyEmail(): void
+    {
+        $token = is_string($_GET['token'] ?? null) ? $_GET['token'] : '';
+        $result = (new EmailVerificationService(Flight::db(), new UserModel(Flight::db())))
+            ->verifyToken($token);
+
+        if ($result['ok']) {
+            unset($_SESSION['email_verification_demo_link']);
+            if (isset($_SESSION['user']) && (int) $_SESSION['user']['id'] === (int) ($result['user']['id'] ?? 0)) {
+                $_SESSION['user']['email'] = $result['user']['email'];
+                $_SESSION['user']['pending_email'] = null;
+                $_SESSION['user']['email_verified_at'] = $result['user']['email_verified_at'];
+            }
+            Flash::set('success', 'Votre adresse e-mail a été vérifiée avec succès.');
+            Flight::redirect(isset($_SESSION['user']) ? '/books' : '/connexion');
+            return;
+        }
+
+        Flash::set('error', $result['error'] ?? 'Lien de vérification invalide ou expiré.');
+        Flight::redirect(isset($_SESSION['user']) ? '/mon-profil' : '/connexion');
+    }
+
+    public function resendVerification(): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
+        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $user = (new UserModel(Flight::db()))->findById($userId);
+        if ($user === null) {
+            unset($_SESSION['user']);
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        $targetEmail = !empty($user['pending_email']) ? (string) $user['pending_email'] : (string) $user['email'];
+        if (empty($user['pending_email']) && !empty($user['email_verified_at'])) {
+            Flash::set('success', 'Votre adresse e-mail est déjà vérifiée.');
+            Flight::redirect('/mon-profil');
+            return;
+        }
+
+        $link = (new EmailVerificationService(Flight::db(), new UserModel(Flight::db())))
+            ->createToken($userId, $targetEmail);
+        if ($this->isDemoAuthAllowed()) {
+            $_SESSION['email_verification_demo_link'] = $link;
+        }
+        Flash::set('success', 'Un nouveau lien de vérification a été envoyé à ' . $targetEmail . '.');
+        Flight::redirect('/mon-profil');
     }
 
     public function showLogin(): void

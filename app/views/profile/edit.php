@@ -17,6 +17,24 @@ $errors = $errors ?? [];
     <?php $breadcrumbs = [['label' => 'Livres', 'url' => '/books'], ['label' => 'Mon profil']]; require __DIR__ . '/../partials/breadcrumb.php'; ?>
     <h1>Mon profil</h1>
     <?php require __DIR__ . '/../partials/flash.php'; ?>
+    <?php
+    $isVerified = !empty($data['email_verified_at']) || !empty($_SESSION['user']['email_verified_at']);
+    $pendingEmail = $data['pending_email'] ?? ($_SESSION['user']['pending_email'] ?? null);
+    ?>
+    <?php if (!$isVerified || !empty($pendingEmail)): ?>
+        <section class="card" style="margin-bottom:1rem;border-left:4px solid var(--color-accent);" aria-label="Vérification de l’adresse e-mail">
+            <?php if (!$isVerified): ?>
+                <p style="margin-top:0;"><strong>Adresse e-mail non vérifiée :</strong> certaines actions (passer ou modifier une commande) sont bloquées tant que votre adresse n’est pas confirmée.</p>
+            <?php endif; ?>
+            <?php if (!empty($pendingEmail)): ?>
+                <p style="margin-top:0;"><strong>Changement d’adresse en attente :</strong> votre adresse actuelle (<code><?= $e($data['email'] ?? '') ?></code>) reste active jusqu’à la confirmation de <code><?= $e($pendingEmail) ?></code>.</p>
+            <?php endif; ?>
+            <form method="post" action="/verifier-email/renvoyer" style="margin:0;">
+                <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+                <button type="submit" class="btn btn-secondary btn-sm">Renvoyer le lien de vérification</button>
+            </form>
+        </section>
+    <?php endif; ?>
     <form class="card" method="post" action="/mon-profil">
         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
         <div class="field">

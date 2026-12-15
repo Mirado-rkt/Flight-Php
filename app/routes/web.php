@@ -28,6 +28,10 @@ $adminRole = ['administrateur'];
 // Inscription et authentification publiques.
 Flight::route('GET /inscription', [$auth, 'showRegister']);
 Flight::route('POST /inscription', [$auth, 'register']);
+Flight::route('GET /verifier-email', [$auth, 'verifyEmail']);
+Flight::route('POST /verifier-email/renvoyer', function () use ($auth) {
+    if (AuthMiddleware::requireAuthenticated()) { $auth->resendVerification(); }
+});
 Flight::route('GET /connexion', [$auth, 'showLogin']);
 Flight::route('POST /connexion', [$auth, 'login']);
 Flight::route('GET /mot-de-passe-oublie', [$auth, 'showForgotPassword']);
@@ -120,22 +124,22 @@ Flight::route('GET /commandes', function () use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->index(); }
 });
 Flight::route('GET /commandes/nouvelle', function () use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->create(); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->create(); }
 });
 Flight::route('POST /commandes', function () use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->store(); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->store(); }
 });
 Flight::route('POST /livres/@id:[0-9]+/ajouter-commande', function ($id) use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->addBook($id); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->addBook($id); }
 });
 Flight::route('GET /commandes/@id:[0-9]+', function ($id) use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->show($id); }
 });
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/quantite', function ($id, $lineId) use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->adjustLineQuantity($id, $lineId); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->adjustLineQuantity($id, $lineId); }
 });
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/supprimer', function ($id, $lineId) use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->removeLine($id, $lineId); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->removeLine($id, $lineId); }
 });
 Flight::route('POST /commandes/@id:[0-9]+/statut', function ($id) use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->changeStatus($id); }

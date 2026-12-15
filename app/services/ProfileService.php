@@ -49,12 +49,26 @@ class ProfileService
             }
         }
 
-        $data = ['full_name' => $name ?? '', 'email' => $email ?? ''];
-        if ($errors !== []) { return ['missing' => false, 'errors' => $errors, 'data' => $data]; }
+        $data = ['full_name' => $name ?? '', 'email' => $email ?? '', 'pending_email' => $user['pending_email'] ?? null];
+        if ($errors !== []) { return ['missing' => false, 'errors' => $errors, 'data' => $data, 'email_change_requested' => null]; }
 
-        $updates = ['full_name' => $name, 'email' => $email];
+        $emailChanged = strcasecmp($email, (string) $user['email']) !== 0;
+        $updates = ['full_name' => $name];
+        if ($emailChanged) {
+            // L'ancienne adresse reste active jusqu'à confirmation de la nouvelle.
+            $updates['pending_email'] = $email;
+        }
         if ($changePassword) { $updates['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT); }
         $this->users->update($userId, $updates);
-        return ['missing' => false, 'errors' => [], 'data' => $data];
+
+        $data['email'] = $user['email'];
+        $data['pending_email'] = $emailChanged ? $email : ($user['pending_email'] ?? null);
+
+        return [
+            'missing' => false,
+            'errors' => [],
+            'data' => $data,
+            'email_change_requested' => $emailChanged ? $email : null,
+        ];
     }
 }

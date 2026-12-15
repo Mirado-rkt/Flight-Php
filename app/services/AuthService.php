@@ -35,7 +35,7 @@ class AuthService
         }
 
         $id = $this->users->createAccount($name, $email, $password, 'utilisateur');
-        return ['id' => $id, 'full_name' => $name, 'email' => $email, 'role' => 'utilisateur'];
+        return ['id' => $id, 'full_name' => $name, 'email' => $email, 'role' => 'utilisateur', 'email_verified_at' => null, 'pending_email' => null];
     }
 
     public function authenticate(string $email, string $password): ?array
