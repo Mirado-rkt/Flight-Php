@@ -131,12 +131,12 @@ Après changement du mot de passe, il est supprimé et ne peut donc pas servir u
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Non teste |
+| Jeton de réinitialisation déjà utilisé | Refusé | Non teste |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Non teste |
+| Plusieurs demandes rapprochées | Limite appliquée | Non teste |
+| Accès au journal avec un compte non administrateur | Refus (403) | refus 403|
+| Changement de statut non autorisé par un utilisateur | Refus | erreur 403 |
 
 **Autres tests réalisés :** …
 

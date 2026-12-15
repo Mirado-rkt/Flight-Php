@@ -33,9 +33,10 @@ class AuthController
         Flight::render('auth/forgot-password', [
             'csrf' => CsrfService::token(),
             'success' => $_SESSION['password_reset_success'] ?? null,
-            'error' => null,
+            'error' => $_SESSION['password_reset_error'] ?? null,
         ]);
         unset($_SESSION['password_reset_success']);
+        unset($_SESSION['password_reset_error']);
     }
 
     public function requestPasswordReset(): void
@@ -51,11 +52,22 @@ class AuthController
 
         $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
         $link = null;
+        $emailRecognized = false;
         if (filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
-            $link = $this->passwordResetService()->request($email);
+            $user = (new UserModel(Flight::db()))->findByEmail($email);
+            $emailRecognized = $user !== null && (int) $user['is_active'] === 1;
+            if ($emailRecognized) {
+                $link = $this->passwordResetService()->request($email);
+            }
         }
 
-        $_SESSION['password_reset_success'] = 'Si cette adresse correspond à un compte actif, un lien de réinitialisation a été envoyé.';
+        if ($emailRecognized) {
+            $_SESSION['password_reset_success'] = 'Un lien de réinitialisation a été envoyé à cette adresse e-mail.';
+            unset($_SESSION['password_reset_error']);
+        } else {
+            $_SESSION['password_reset_error'] = 'Adresse e-mail non reconnue. Vérifiez l’adresse saisie ou créez un compte.';
+            unset($_SESSION['password_reset_success']);
+        }
         if ($link !== null && (getenv('APP_ENV') ?: 'development') !== 'production') {
             $_SESSION['password_reset_demo_link'] = $link;
         } else {
