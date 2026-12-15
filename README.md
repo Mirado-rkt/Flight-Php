@@ -81,6 +81,15 @@ Aucun serveur SMTP n’est configuré dans le projet. En développement, les e-m
 
 Les jetons de vérification d’adresse expirent après 24 heures. Ceux de réinitialisation du mot de passe expirent après une heure. Les demandes de réinitialisation sont limitées à trois par adresse et par heure.
 
+## Fonctions inachevées et vérifications restantes
+
+- L’envoi des e-mails est simulé en développement. Aucun transport SMTP ou fournisseur réel n’est configuré, donc les liens de vérification et de réinitialisation ne sont pas délivrés en production.
+- Le réglage des notifications est mémorisé par compte, mais l’application n’a pas encore de système qui envoie des notifications.
+- La traduction anglaise couvre les principaux libellés de navigation. Le reste des pages n’est pas encore intégralement traduit.
+- Le test de coupure réseau pendant l’envoi du panier reste à faire dans les outils du navigateur. La revue des parcours sur téléphone et ordinateur reste également à effectuer par le binôme.
+- Les tests fonctionnels des parcours de sécurité, des droits par rôle, de la restauration et des alertes n’ont pas encore été consignés comme exécutés. La reconstruction de `schema.sql` et `seed.sql` a été vérifiée séparément.
+- Les numéros ETU sont à renseigner dans les tableaux d’avancement.
+
 ## Base de données
 
 - `database/schema.sql` crée les tables et les index.
