@@ -2,8 +2,10 @@
 
 namespace app\controllers;
 
+use app\models\AuditLogModel;
 use app\models\MemberModel;
 use app\models\UserModel;
+use app\services\AuditService;
 use app\services\AuthService;
 use app\services\CsrfService;
 use app\services\EmailVerificationService;
@@ -218,11 +220,23 @@ class AuthController
             $this->renderLogin('Votre session a expiré. Rechargez le formulaire puis réessayez.');
             return;
         }
+        $email = (string) ($_POST['email'] ?? '');
         $user = $this->service()->authenticate(
-            (string) ($_POST['email'] ?? ''),
+            $email,
             (string) ($_POST['password'] ?? '')
         );
         if ($user === null) {
+            $db = Flight::db();
+            $existing = (new UserModel($db))->findByEmail($email);
+            (new AuditService(new AuditLogModel($db)))->log(
+                'login_failed',
+                $existing !== null ? (int) $existing['id'] : null,
+                trim($email) !== '' ? trim($email) : null,
+                'user',
+                $existing !== null ? (int) $existing['id'] : null,
+                'Tentative de connexion échouée',
+                $_SERVER['REMOTE_ADDR'] ?? null
+            );
             $this->renderLogin('Adresse e-mail ou mot de passe incorrect.');
             return;
         }

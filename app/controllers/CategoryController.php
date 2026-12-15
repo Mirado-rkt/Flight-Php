@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\CategoryModel;
+use app\services\AuditService;
 use app\services\CategoryService;
 use app\services\Flash;
 use app\services\CsrfService;
@@ -61,6 +62,7 @@ class CategoryController
         if (!(new CategoryService(new CategoryModel(Flight::db())))->delete((int) $id)) {
             Flight::response()->status(404); Flight::render('errors/404'); return;
         }
+        AuditService::recordFromSession(Flight::db(), 'soft_delete', 'category', (int) $id, 'Archivage de la catégorie #' . (int) $id);
         Flash::set('success', 'La catégorie a été archivée.');
         Flight::redirect('/categories');
     }

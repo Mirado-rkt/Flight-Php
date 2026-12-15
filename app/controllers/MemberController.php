@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\MemberModel;
+use app\services\AuditService;
 use app\services\MemberDetailService;
 use app\services\MemberService;
 use app\services\Flash;
@@ -95,6 +96,7 @@ class MemberController
             return;
         }
 
+        AuditService::recordFromSession(Flight::db(), 'soft_delete', 'member', (int) $id, 'Archivage du client #' . (int) $id);
         Flash::set('success', 'L’adhérent a été archivé.');
         Flight::redirect('/members');
     }

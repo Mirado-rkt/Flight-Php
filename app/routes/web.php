@@ -1,5 +1,6 @@
 <?php
 
+use app\controllers\AuditController;
 use app\controllers\AuthController;
 use app\controllers\BookController;
 use app\controllers\CategoryController;
@@ -11,6 +12,7 @@ use app\controllers\TrashController;
 use app\controllers\UserController;
 use app\services\AuthMiddleware;
 
+$audit = new AuditController();
 $auth = new AuthController();
 $books = new BookController();
 $categories = new CategoryController();
@@ -169,4 +171,7 @@ Flight::route('GET /corbeille', function () use ($trash, $adminRole) {
 });
 Flight::route('POST /corbeille/@type/@id:[0-9]+/purger', function ($type, $id) use ($trash, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $trash->purge($type, $id); }
+});
+Flight::route('GET /admin/journal', function () use ($audit, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $audit->index(); }
 });

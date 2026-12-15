@@ -6,6 +6,7 @@ use app\models\BookModel;
 use app\models\CategoryModel;
 use app\models\MemberModel;
 use app\models\OrderModel;
+use app\services\AuditService;
 use app\services\BookService;
 use app\services\CategoryService;
 use app\services\CsrfService;
@@ -47,6 +48,9 @@ class TrashController
                     $deleted = (new OrderService($db, new OrderModel($db), new \app\models\OrderLineModel($db), new BookModel($db), new MemberModel($db)))->purge($id);
                     break;
                 default: $deleted = false;
+            }
+            if ($deleted) {
+                AuditService::recordFromSession($db, 'hard_delete', $type, $id, "Suppression définitive ({$type} #{$id})");
             }
             Flash::set($deleted ? 'success' : 'error', $deleted
                 ? 'L’élément archivé a été supprimé définitivement.'

@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\UserModel;
+use app\services\AuditService;
 use app\services\Flash;
 use app\services\CsrfService;
 use app\services\UserService;
@@ -56,6 +57,16 @@ class UserController
 
         $result = (new UserService($users))->update($id, $_POST);
         if ($result['errors'] === []) {
+            $newRole = $result['data']['role'] ?? $user['role'];
+            if ($user['role'] !== $newRole) {
+                AuditService::recordFromSession(
+                    Flight::db(),
+                    'role_changed',
+                    'user',
+                    $id,
+                    sprintf('Compte #%d (%s) : %s → %s', $id, $user['email'], $user['role'], $newRole)
+                );
+            }
             Flash::set('success', 'Les modifications du compte ont été enregistrées.');
             Flight::redirect('/utilisateurs/' . $id . '/modifier');
             return;
@@ -93,6 +104,7 @@ class UserController
             return;
         }
 
+        AuditService::recordFromSession(Flight::db(), 'soft_delete', 'user', $id, 'Désactivation du compte utilisateur #' . $id);
         Flash::set('success', 'Le compte utilisateur a été désactivé.');
         Flight::redirect('/utilisateurs');
     }

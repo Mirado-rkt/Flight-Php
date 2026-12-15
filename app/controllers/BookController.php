@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\BookModel;
 use app\models\CategoryModel;
+use app\services\AuditService;
 use app\services\BookDetailService;
 use app\services\BookService;
 use app\services\CsrfService;
@@ -116,6 +117,7 @@ class BookController
             return;
         }
 
+        AuditService::recordFromSession(Flight::db(), 'soft_delete', 'book', $id, 'Archivage du livre #' . $id);
         Flash::set('success', 'Le livre a été archivé.');
         Flight::redirect('/books');
     }

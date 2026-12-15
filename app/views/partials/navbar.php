@@ -43,6 +43,7 @@ $navItem = static function (string $href, string $label, string $key) use ($navA
                 <?php if ($navAdmin): ?>
                     <?= $navItem('/utilisateurs', 'Utilisateurs', 'users') ?>
                     <?= $navItem('/corbeille', 'Corbeille', 'trash') ?>
+                    <?= $navItem('/admin/journal', 'Journal', 'audit') ?>
                 <?php endif; ?>
                 <?= $navItem('/mon-profil', 'Mon profil', 'profile') ?>
             </div>
