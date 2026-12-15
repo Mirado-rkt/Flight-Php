@@ -35,13 +35,17 @@ $sections = [
             <?php else: ?>
                 <div class="table-wrap" style="border:0;">
                     <table class="data-table table-responsive">
-                        <thead><tr><th>Élément</th><th>Archivé le</th><th>Action</th></tr></thead>
+                        <thead><tr><th>Élément</th><th>Archivé le</th><th>Actions</th></tr></thead>
                         <tbody>
                         <?php foreach ($rows as $row): ?>
                             <tr>
                                 <td data-label="Élément"><strong><?= $e($nameOf($row)) ?></strong></td>
                                 <td data-label="Archivé le" class="num"><?= $e($row['deleted_at']) ?></td>
                                 <td data-label="Action">
+                                    <form method="post" action="/corbeille/<?= $e($type) ?>/<?= (int) $row['id'] ?>/restaurer">
+                                        <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+                                        <button type="submit" class="btn btn-secondary btn-sm">Restaurer</button>
+                                    </form>
                                     <form method="post" action="/corbeille/<?= $e($type) ?>/<?= (int) $row['id'] ?>/purger" onsubmit="return confirm('Supprimer définitivement cet élément ? Cette action est irréversible.')">
                                         <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
                                         <button type="submit" class="btn btn-danger btn-sm">Supprimer définitivement</button>

@@ -82,6 +82,8 @@ class BookService
         return $book !== null && $book['deleted_at'] !== null && $this->books->delete($id);
     }
 
+    public function restore(int $id): bool { return $this->books->restore($id); }
+
     private function save(array $input, ?int $id): array
     {
         $categoryId = filter_var($input['category_id'] ?? null, FILTER_VALIDATE_INT);

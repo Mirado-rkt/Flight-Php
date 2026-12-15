@@ -70,6 +70,8 @@ class MemberService
         return $member !== null && $member['deleted_at'] !== null && $this->members->delete($id);
     }
 
+    public function restore(int $id): bool { return $this->members->restore($id); }
+
     private function save(array $input, ?int $id): array
     {
         $fields = ['first_name', 'last_name', 'email', 'phone', 'address', 'registered_on', 'is_active'];

@@ -67,6 +67,8 @@ class CategoryService
         return $category !== null && $category['deleted_at'] !== null && $this->categories->delete($id);
     }
 
+    public function restore(int $id): bool { return $this->categories->restore($id); }
+
     private function inputString(array $input, string $key): ?string
     {
         if (!array_key_exists($key, $input)) {

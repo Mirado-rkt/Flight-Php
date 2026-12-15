@@ -49,11 +49,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-15 | ETU à renseigner |
+| Restauration d'un élément | [x] | 2026-12-15 | ETU à renseigner |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-15 | ETU à renseigner |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-15 | ETU à renseigner |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-15 | ETU à renseigner |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 

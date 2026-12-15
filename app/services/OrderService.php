@@ -132,6 +132,11 @@ class OrderService
         return $order !== null && $order['deleted_at'] !== null && $this->orders->delete($orderId);
     }
 
+    public function restore(int $orderId): bool
+    {
+        return $this->orders->restore($orderId);
+    }
+
     /**
      * Crée une commande (statut initial : envoyee) avec une ou plusieurs lignes.
      *

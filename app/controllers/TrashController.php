@@ -60,4 +60,29 @@ class TrashController
         }
         Flight::redirect('/corbeille');
     }
+
+    public function restore(string $type, string $id): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403); Flight::render('errors/403'); return;
+        }
+        $id = (int) $id;
+        $db = Flight::db();
+        switch ($type) {
+            case 'books': $restored = (new BookService(new BookModel($db)))->restore($id); break;
+            case 'categories': $restored = (new CategoryService(new CategoryModel($db)))->restore($id); break;
+            case 'members': $restored = (new MemberService(new MemberModel($db)))->restore($id); break;
+            case 'orders':
+                $restored = (new OrderService($db, new OrderModel($db), new \app\models\OrderLineModel($db), new BookModel($db), new MemberModel($db)))->restore($id);
+                break;
+            default: $restored = false;
+        }
+        if ($restored) {
+            AuditService::recordFromSession($db, 'restore', $type, $id, "Restauration ({$type} #{$id})");
+        }
+        Flash::set($restored ? 'success' : 'error', $restored
+            ? 'L’élément a été restauré.'
+            : 'Élément introuvable ou déjà actif.');
+        Flight::redirect('/corbeille');
+    }
 }

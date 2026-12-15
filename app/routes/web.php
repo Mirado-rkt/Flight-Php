@@ -181,6 +181,9 @@ Flight::route('POST /utilisateurs/@id:[0-9]+/supprimer', function ($id) use ($us
 Flight::route('GET /corbeille', function () use ($trash, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $trash->index(); }
 });
+Flight::route('POST /corbeille/@type/@id:[0-9]+/restaurer', function ($type, $id) use ($trash, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $trash->restore($type, $id); }
+});
 Flight::route('POST /corbeille/@type/@id:[0-9]+/purger', function ($type, $id) use ($trash, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $trash->purge($type, $id); }
 });

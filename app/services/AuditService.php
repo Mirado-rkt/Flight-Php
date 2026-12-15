@@ -13,6 +13,7 @@ class AuditService
         'role_changed' => 'Changement de rôle',
         'soft_delete' => 'Suppression logique',
         'hard_delete' => 'Suppression définitive',
+        'restore' => 'Restauration',
     ];
 
     private AuditLogModel $logs;
