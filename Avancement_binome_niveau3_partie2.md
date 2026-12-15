@@ -112,19 +112,21 @@ Les préférences sont enregistrées dans une table SQL associée à l’identif
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-15 | ETU à renseigner |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-15 | ETU à renseigner |
+| Bouton pour réessayer | [x] | 2026-12-15 | ETU à renseigner |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-15 | ETU à renseigner |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-15 | ETU à renseigner |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test de coupure réseau dans les outils du navigateur : reste à faire. Le résultat en conditions réelles n'est donc pas encore constaté.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Si le serveur traite la commande mais que sa réponse n'atteint pas le navigateur, un nouvel envoi peut normalement créer une seconde commande.
+Ici, le panier est vidé côté serveur après la création réussie.
+Un nouvel essai avec le même panier ne peut donc pas recréer cette commande.
 
 ---
 
@@ -169,7 +171,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| etape 2  | codex | perfectionnement de la requete sql  | dans le terminal | integration aux code |
+| etape 3      | codex              | mis en place de la deuxieme langue                        | interface                       | aucun                                    |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

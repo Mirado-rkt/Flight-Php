@@ -60,7 +60,7 @@ $e = static function ($value): string { return htmlspecialchars((string) ($value
             </div>
             <button type="submit" form="cart-update" class="btn btn-secondary">Mettre à jour le panier</button>
         </section>
-        <form class="card" method="post" action="/panier/commander">
+        <form class="card" method="post" action="/panier/commander" data-connection-guard>
             <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
             <div class="field">
                 <label for="notes">Note pour la commande (facultatif)</label>
