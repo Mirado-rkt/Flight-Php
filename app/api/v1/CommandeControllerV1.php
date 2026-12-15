@@ -103,7 +103,10 @@ class CommandeControllerV1
             return $decoded;
         }
 
-        $decoded = json_decode($request->body, true);
+        $raw = (string) ($request->getBody() ?: $request->body ?: file_get_contents('php://input'));
+        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw) ?? $raw;
+        $decoded = json_decode(trim($raw), true);
+
         return is_array($decoded) ? $decoded : null;
     }
 }
