@@ -47,6 +47,8 @@ class DashboardService
             'chartMax' => $maxRevenue,
             'topBooks' => $this->dashboard->topBooks($fromValue, $toValue, 5),
             'lowStockBooks' => $this->dashboard->lowStockBooks(5, 8),
+            'lowStockCount' => $this->dashboard->lowStockCount(5),
+            'overdueOrdersCount' => $this->dashboard->overdueOrdersCount(7),
             'recentPending' => $this->dashboard->recentPendingOrders(5),
             'counts' => $this->dashboard->entityCounts(),
         ];

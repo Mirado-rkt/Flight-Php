@@ -10,6 +10,7 @@ $buildUrl = static function (array $overrides = []) use ($search, $categoryId, $
         'sort' => $sort,
         'dir' => $dir,
         'page' => $page,
+        'stock_max' => $stockMax ?? null,
     ], $overrides);
     $params = array_filter($params, static function ($v): bool {
         return $v !== '' && $v !== null;

@@ -147,6 +147,7 @@ class BookController
         $categoryId = filter_var($request->query->category_id, FILTER_VALIDATE_INT);
         $sort = $request->query->sort;
         $dir = $request->query->dir;
+        $stockMax = filter_var($request->query->stock_max, FILTER_VALIDATE_INT);
 
         $db = Flight::db();
         $service = new BookService(new BookModel($db));
@@ -155,7 +156,8 @@ class BookController
             $page !== false && $page !== null ? $page : 1,
             $categoryId !== false && $categoryId !== null ? (int) $categoryId : null,
             is_string($sort) ? $sort : 'title',
-            is_string($dir) ? $dir : 'asc'
+            is_string($dir) ? $dir : 'asc',
+            $stockMax !== false && $stockMax !== null && $stockMax >= 0 ? (int) $stockMax : null
         );
         $data['categories'] = (new CategoryModel($db))->allActive();
         $data['success'] = Flash::pull('success');

@@ -101,6 +101,20 @@ class DashboardModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function lowStockCount(int $threshold = 5): int
+    {
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM books b JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL WHERE b.deleted_at IS NULL AND b.stock <= :threshold');
+        $statement->execute(['threshold' => $threshold]);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function overdueOrdersCount(int $days = 7): int
+    {
+        $statement = $this->db->prepare("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND status = 'envoyee' AND ordered_at <= date('now', :age)");
+        $statement->execute(['age' => '-' . max(1, $days) . ' days']);
+        return (int) $statement->fetchColumn();
+    }
+
     /** Dernières commandes envoyées en attente de validation. */
     public function recentPendingOrders(int $limit = 5): array
     {

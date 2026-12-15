@@ -17,7 +17,8 @@ class BookModel extends BaseModel
         string $sort = 'title',
         string $dir = 'asc',
         int $limit = 10,
-        int $offset = 0
+        int $offset = 0,
+        ?int $stockMax = null
     ): array {
         $limit = max(1, min($limit, 500));
         $offset = max(0, $offset);
@@ -42,6 +43,7 @@ class BookModel extends BaseModel
             $where .= ' AND b.category_id = :category_id';
             $params['category_id'] = $categoryId;
         }
+        if ($stockMax !== null) { $where .= ' AND b.stock <= :stock_max'; $params['stock_max'] = $stockMax; }
 
         $statement = $this->db->prepare(
             "SELECT b.*, c.name AS category_name
@@ -120,7 +122,7 @@ class BookModel extends BaseModel
         $statement->execute(['qty' => $quantity, 'id' => $bookId]);
     }
 
-    public function countInCatalogue(string $term = '', ?int $categoryId = null): int
+    public function countInCatalogue(string $term = '', ?int $categoryId = null, ?int $stockMax = null): int
     {
         $where = 'b.deleted_at IS NULL AND (b.title LIKE :title OR b.author LIKE :author OR b.isbn LIKE :isbn)';
         $params = [
@@ -132,6 +134,7 @@ class BookModel extends BaseModel
             $where .= ' AND b.category_id = :category_id';
             $params['category_id'] = $categoryId;
         }
+        if ($stockMax !== null) { $where .= ' AND b.stock <= :stock_max'; $params['stock_max'] = $stockMax; }
 
         $statement = $this->db->prepare(
             "SELECT COUNT(*)

@@ -69,21 +69,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-15 | ETU à renseigner |
+| Alerte de commandes en retard | [x] | 2026-12-15 | ETU à renseigner |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-15 | ETU à renseigner |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-15 | ETU à renseigner |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-15 | ETU à renseigner |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : Valeur fixe de 5 unités, incluse.
+- Critère d'une commande en retard : Commande non supprimée au statut `envoyee`, datée d'au moins 7 jours.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT b.id, b.title, b.stock, c.name AS category_name
+FROM books b
+JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
+WHERE b.deleted_at IS NULL AND b.stock <= 5
+ORDER BY b.stock ASC, b.title ASC;
 ```
 
 ---

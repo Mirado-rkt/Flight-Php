@@ -30,6 +30,18 @@ $yearStartStr = date('Y-01-01', strtotime($todayStr));
         </div>
     </div>
 
+    <section class="card" aria-labelledby="dashboard-alerts-title">
+        <h2 id="dashboard-alerts-title">Alertes</h2>
+        <?php if ((int) $lowStockCount === 0 && (int) $overdueOrdersCount === 0): ?>
+            <p role="status">✓ Aucune alerte de stock bas ni de commande en retard.</p>
+        <?php else: ?>
+            <ul>
+                <?php if ((int) $lowStockCount > 0): ?><li>⚠ Stock bas : <?= (int) $lowStockCount ?> livre(s) à 5 unités ou moins. <a href="/books?stock_max=5">Voir les livres concernés</a></li><?php endif; ?>
+                <?php if ((int) $overdueOrdersCount > 0): $overdueDate = date('Y-m-d', strtotime($todayStr . ' -7 days')); ?><li>⚠ Commandes en retard : <?= (int) $overdueOrdersCount ?> commande(s) envoyée(s) depuis au moins 7 jours. <a href="/commandes?status=envoyee&amp;date_from=1900-01-01&amp;date_to=<?= $e($overdueDate) ?>">Voir les commandes concernées</a></li><?php endif; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+
     <div class="toolbar">
         <form class="filter-form" method="get" action="/tableau-de-bord">
             <label for="date_from">Période du</label>
