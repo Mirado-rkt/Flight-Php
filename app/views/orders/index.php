@@ -48,7 +48,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
         </div>
         <?php if (!$isStaff): ?>
             <div class="actions-row" style="margin:0;">
-                <a class="btn btn-primary" href="/commandes/nouvelle">+ Nouvelle commande</a>
+                <a class="btn btn-primary" href="/books">Parcourir les livres</a>
             </div>
         <?php endif; ?>
     </div>
@@ -84,7 +84,7 @@ $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['dat
             <?php if ($hasFilters): ?>
                 <a class="btn btn-secondary btn-sm" href="/commandes">Réinitialiser les filtres</a>
             <?php elseif (!$isStaff): ?>
-                <a class="btn btn-primary btn-sm" href="/commandes/nouvelle">Passer une commande</a>
+                <a class="btn btn-primary btn-sm" href="/books">Parcourir les livres</a>
             <?php endif; ?>
         </div>
     <?php else: ?>

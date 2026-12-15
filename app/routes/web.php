@@ -131,6 +131,18 @@ Flight::route('GET /commandes/nouvelle', function () use ($orders) {
 Flight::route('POST /commandes', function () use ($orders) {
     if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->store(); }
 });
+Flight::route('GET /panier', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->showCart(); }
+});
+Flight::route('POST /panier/mettre-a-jour', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->updateCart(); }
+});
+Flight::route('POST /panier/@bookId:[0-9]+/retirer', function ($bookId) use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->removeCartItem($bookId); }
+});
+Flight::route('POST /panier/commander', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->checkoutCart(); }
+});
 Flight::route('POST /livres/@id:[0-9]+/ajouter-commande', function ($id) use ($orders) {
     if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->addBook($id); }
 });

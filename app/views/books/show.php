@@ -29,7 +29,9 @@ $statusLabels = ['envoyee' => 'Envoyée', 'traitee' => 'Traitée', 'annulee' => 
             <?php if (!$canManage): ?>
                 <form method="post" action="/livres/<?= (int) $book['id'] ?>/ajouter-commande">
                     <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
-                    <button type="submit" class="btn btn-primary">Ajouter à la commande</button>
+                    <label for="cart-quantity">Quantité</label>
+                    <input id="cart-quantity" name="quantity" type="number" min="1" max="<?= (int) $book['stock'] ?>" value="1" required>
+                    <button type="submit" class="btn btn-primary">Ajouter au panier</button>
                 </form>
             <?php endif; ?>
             <?php if ($canManage): ?>

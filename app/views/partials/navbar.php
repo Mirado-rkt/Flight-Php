@@ -32,7 +32,7 @@ $navItem = static function (string $href, string $label, string $key) use ($navA
                 <?= $navItem('/categories', 'Catégories', 'categories') ?>
                 <?= $navItem('/commandes', $navStaff ? 'Commandes' : 'Mes commandes', 'orders') ?>
                 <?php if ($navRole === 'utilisateur'): ?>
-                    <?= $navItem('/commandes/nouvelle', '+ Commander', 'orders-create') ?>
+                    <?= $navItem('/panier', 'Mon panier', 'cart') ?>
                 <?php endif; ?>
                 <?php if ($navStaff): ?>
                     <?= $navItem('/members', 'Clients', 'members') ?>
