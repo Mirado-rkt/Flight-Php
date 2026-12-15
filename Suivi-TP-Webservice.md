@@ -16,7 +16,7 @@
 | 0 | Préparation | Fait | | |
 | 1 | Isoler le modèle | Fait | | |
 | 2 | Première route API v1 | Fait | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 3 | Codes HTTP et erreurs JSON | Fait | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -56,7 +56,17 @@ HTTP/1.1 404 Not Found
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl.exe -i http://localhost:8000/api/v1/commandes/9999
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+{"erreur":"Commande introuvable."}
+
+curl.exe -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+{"erreur":"Route introuvable"}
+
+Contrôle de non-régression : une URL web inexistante conserve la réponse 404 HTML.
 ```
 
 ### Partie 4 — POST / PUT / DELETE
