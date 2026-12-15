@@ -42,7 +42,7 @@ $hasFilters = $search !== '' || $categoryId !== null;
         </div>
         <div class="actions-row" style="margin:0;">
             <?php if (!$canManage): ?>
-                <a class="btn btn-primary" href="/commandes/nouvelle">+ Passer une commande</a>
+                <a class="btn btn-primary" href="/panier">Mon panier</a>
             <?php else: ?>
                 <a class="btn btn-primary" href="/livres/nouveau">+ Nouveau livre</a>
             <?php endif; ?>
@@ -107,7 +107,8 @@ $hasFilters = $search !== '' || $categoryId !== null;
                                     <?php else: ?>
                                         <form method="post" action="/livres/<?= (int) $book['id'] ?>/ajouter-commande">
                                             <input type="hidden" name="_csrf" value="<?= $escape(\app\services\CsrfService::token()) ?>">
-                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter à la commande</button>
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-primary btn-sm">Ajouter au panier</button>
                                         </form>
                                     <?php endif; ?>
                                 </div>
