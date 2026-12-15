@@ -132,20 +132,20 @@ Un nouvel essai avec le même panier ne peut donc pas recréer cette commande.
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** L’envoi réel d’e-mails et le système de notifications ne sont pas configurés. La traduction anglaise est partielle. Parcours mobile non teste
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
