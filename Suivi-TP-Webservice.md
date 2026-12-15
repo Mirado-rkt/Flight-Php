@@ -51,10 +51,6 @@ curl -i http://localhost:8000/api/v1/commandes/999999
 HTTP/1.1 404 Not Found
 {"erreur":"Commande introuvable."}
 
-Vérification de non-régression web après ajout de l'API :
-curl -b <cookie-jar> -i http://localhost:8000/commandes
-HTTP/1.1 200 OK
-Content-Type: text/html; charset=UTF-8
 ```
 
 ### Partie 3 — 404 JSON
