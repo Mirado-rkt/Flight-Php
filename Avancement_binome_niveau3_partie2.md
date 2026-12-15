@@ -49,11 +49,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-15 | ETU à renseigner |
+| Restauration d'un élément | [x] | 2026-12-15 | ETU à renseigner |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-15 | ETU à renseigner |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-15 | ETU à renseigner |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-15 | ETU à renseigner |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -69,21 +69,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-15 | ETU à renseigner |
+| Alerte de commandes en retard | [x] | 2026-12-15 | ETU à renseigner |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-15 | ETU à renseigner |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-15 | ETU à renseigner |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-15 | ETU à renseigner |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : Valeur fixe de 5 unités, incluse.
+- Critère d'une commande en retard : Commande non supprimée au statut `envoyee`, datée d'au moins 7 jours.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT b.id, b.title, b.stock, c.name AS category_name
+FROM books b
+JOIN categories c ON c.id = b.category_id AND c.deleted_at IS NULL
+WHERE b.deleted_at IS NULL AND b.stock <= 5
+ORDER BY b.stock ASC, b.title ASC;
 ```
 
 ---
@@ -92,15 +96,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-15 | ETU à renseigner |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-15 | ETU à renseigner |
+| Activation et désactivation des notifications | [x] | 2026-12-15 | ETU à renseigner |
+| Préférences enregistrées côté serveur | [x] | 2026-12-15 | ETU à renseigner |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-15 | ETU à renseigner |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les préférences sont enregistrées dans une table SQL associée à l’identifiant du compte. Les textes traduits sont regroupés dans `Translations.php` afin de garder les libellés d’interface séparés des vues et de faciliter l’ajout d’autres langues.
 
 ---
 
@@ -108,51 +112,53 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-15 | ETU à renseigner |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-15 | ETU à renseigner |
+| Bouton pour réessayer | [x] | 2026-12-15 | ETU à renseigner |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-15 | ETU à renseigner |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-15 | ETU à renseigner |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test de coupure réseau dans les outils du navigateur : reste à faire. Le résultat en conditions réelles n'est donc pas encore constaté.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Si le serveur traite la commande mais que sa réponse n'atteint pas le navigateur, un nouvel envoi peut normalement créer une seconde commande.
+Ici, le panier est vidé côté serveur après la création réussie.
+Un nouvel essai avec le même panier ne peut donc pas recréer cette commande.
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** L’envoi réel d’e-mails et le système de notifications ne sont pas configurés. La traduction anglaise est partielle. Parcours mobile non teste
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit : …**
@@ -165,7 +171,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| etape 2  | codex | perfectionnement de la requete sql  | dans le terminal | integration aux code |
+| etape 3      | codex              | mis en place de la deuxieme langue                        | interface                       | aucun                                    |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

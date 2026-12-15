@@ -134,6 +134,17 @@ abstract class BaseModel
         return $statement->rowCount() > 0;
     }
 
+    /** Restores only the selected archived record. */
+    public function restore(int $id): bool
+    {
+        if (!$this->usesSoftDeletes) {
+            throw new InvalidArgumentException("La table {$this->table} ne prend pas en charge l'archivage.");
+        }
+        $statement = $this->db->prepare("UPDATE {$this->table} SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL");
+        $statement->execute(['id' => $id]);
+        return $statement->rowCount() > 0;
+    }
+
     protected function validatedData(array $data): array
     {
         foreach (array_keys($data) as $column) {

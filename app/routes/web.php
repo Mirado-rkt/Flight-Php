@@ -1,16 +1,19 @@
 <?php
 
+use app\controllers\AuditController;
 use app\controllers\AuthController;
 use app\controllers\BookController;
 use app\controllers\CategoryController;
 use app\controllers\DashboardController;
 use app\controllers\MemberController;
 use app\controllers\OrderController;
+use app\controllers\PreferenceController;
 use app\controllers\ProfileController;
 use app\controllers\TrashController;
 use app\controllers\UserController;
 use app\services\AuthMiddleware;
 
+$audit = new AuditController();
 $auth = new AuthController();
 $books = new BookController();
 $categories = new CategoryController();
@@ -20,6 +23,7 @@ $orders = new OrderController();
 $profile = new ProfileController();
 $trash = new TrashController();
 $users = new UserController();
+$preferences = new PreferenceController();
 
 $allRoles = ['utilisateur', 'gestionnaire', 'administrateur'];
 $staffRoles = ['gestionnaire', 'administrateur'];
@@ -28,10 +32,20 @@ $adminRole = ['administrateur'];
 // Inscription et authentification publiques.
 Flight::route('GET /inscription', [$auth, 'showRegister']);
 Flight::route('POST /inscription', [$auth, 'register']);
+Flight::route('GET /verifier-email', [$auth, 'verifyEmail']);
+Flight::route('POST /verifier-email/renvoyer', function () use ($auth) {
+    if (AuthMiddleware::requireAuthenticated()) { $auth->resendVerification(); }
+});
 Flight::route('GET /connexion', [$auth, 'showLogin']);
 Flight::route('POST /connexion', [$auth, 'login']);
+Flight::route('GET /mot-de-passe-oublie', [$auth, 'showForgotPassword']);
+Flight::route('POST /mot-de-passe-oublie', [$auth, 'requestPasswordReset']);
+Flight::route('GET /reinitialiser-mot-de-passe', [$auth, 'showResetPassword']);
+Flight::route('POST /reinitialiser-mot-de-passe', [$auth, 'resetPassword']);
 Flight::route('POST /connexion-rapide', [$auth, 'quickLogin']);
 Flight::route('POST /deconnexion', [$auth, 'logout']);
+Flight::route('GET /mes-preferences', [$preferences, 'show']);
+Flight::route('POST /mes-preferences', [$preferences, 'update']);
 
 Flight::route('GET /mon-espace', function () use ($allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) {
@@ -116,22 +130,34 @@ Flight::route('GET /commandes', function () use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->index(); }
 });
 Flight::route('GET /commandes/nouvelle', function () use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->create(); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->create(); }
 });
 Flight::route('POST /commandes', function () use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->store(); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->store(); }
+});
+Flight::route('GET /panier', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->showCart(); }
+});
+Flight::route('POST /panier/mettre-a-jour', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->updateCart(); }
+});
+Flight::route('POST /panier/@bookId:[0-9]+/retirer', function ($bookId) use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->removeCartItem($bookId); }
+});
+Flight::route('POST /panier/commander', function () use ($orders) {
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->checkoutCart(); }
 });
 Flight::route('POST /livres/@id:[0-9]+/ajouter-commande', function ($id) use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->addBook($id); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->addBook($id); }
 });
 Flight::route('GET /commandes/@id:[0-9]+', function ($id) use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->show($id); }
 });
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/quantite', function ($id, $lineId) use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->adjustLineQuantity($id, $lineId); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->adjustLineQuantity($id, $lineId); }
 });
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@lineId:[0-9]+/supprimer', function ($id, $lineId) use ($orders) {
-    if (AuthMiddleware::requireRoles(['utilisateur'])) { $orders->removeLine($id, $lineId); }
+    if (AuthMiddleware::requireRoles(['utilisateur']) && AuthMiddleware::requireVerifiedEmail()) { $orders->removeLine($id, $lineId); }
 });
 Flight::route('POST /commandes/@id:[0-9]+/statut', function ($id) use ($orders, $allRoles) {
     if (AuthMiddleware::requireRoles($allRoles)) { $orders->changeStatus($id); }
@@ -159,6 +185,12 @@ Flight::route('POST /utilisateurs/@id:[0-9]+/supprimer', function ($id) use ($us
 Flight::route('GET /corbeille', function () use ($trash, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $trash->index(); }
 });
+Flight::route('POST /corbeille/@type/@id:[0-9]+/restaurer', function ($type, $id) use ($trash, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $trash->restore($type, $id); }
+});
 Flight::route('POST /corbeille/@type/@id:[0-9]+/purger', function ($type, $id) use ($trash, $adminRole) {
     if (AuthMiddleware::requireRoles($adminRole)) { $trash->purge($type, $id); }
+});
+Flight::route('GET /admin/journal', function () use ($audit, $adminRole) {
+    if (AuthMiddleware::requireRoles($adminRole)) { $audit->index(); }
 });

@@ -1,0 +1,262 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nouvelle commande — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    
+                    <a href="books-index.html">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html">Mes commandes</a>
+                    
+                        <a href="orders-create.html" aria-current="page" class="nav-active">+ Commander</a>
+                    
+                    
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Aina Rakoto (utilisateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    
+<nav aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        
+            <li>
+                
+                    <a href="orders-index.html">Mes commandes</a>
+                
+            </li>
+        
+            <li>
+                
+                    <span aria-current="page">Passer une commande</span>
+                
+            </li>
+        
+    </ol>
+</nav>
+
+
+    <div class="page-header">
+        <div>
+            <h1>Passer une commande</h1>
+            <p class="page-subtitle">Indiquez la quantité souhaitée pour chaque livre puis validez l’envoi.</p>
+        </div>
+        <a class="btn btn-secondary" href="books-index.html">Parcourir le catalogue</a>
+    </div>
+
+    
+
+
+    <form class="card" method="get" action="#" onsubmit="return false;" data-order-create-form>
+        <input type="hidden" name="_csrf" value="demo-csrf-token">
+
+        <div class="grid-details" style="margin-bottom:1rem;">
+            <div>
+                <div class="detail-label">Compte client</div>
+                <div class="detail-value">Aina Rakoto</div>
+            </div>
+            <div class="field" style="margin:0;">
+                <label for="ordered_at">Date de commande *</label>
+                <input id="ordered_at" name="ordered_at" type="date" required value="2026-12-11">
+                
+            </div>
+        </div>
+
+        <h2>Lignes de commande (livres)</h2>
+        
+
+        <div class="table-wrap">
+            <table class="data-table table-responsive">
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Catégorie</th>
+                        <th>Prix unitaire</th>
+                        <th>Disponibilité</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                        <tr>
+                            <td data-label="Livre">
+                                <strong>Clean Code</strong><br>
+                                <span class="muted">Robert C. Martin</span>
+                            </td>
+                            <td data-label="Catégorie">Informatique</td>
+                            <td data-label="Prix unitaire" class="num">32 000 Ar</td>
+                            <td data-label="Disponibilité">
+                                
+                                    <span class="status-tag success">✓ Disponible</span>
+                                
+                            </td>
+                            <td data-label="Quantité">
+                                <input
+                                    type="number"
+                                    class="qty-input"
+                                    name="quantities[1]"
+                                    min="0"
+                                    max="7"
+                                    value="0"
+                                    data-unit-price="32000"
+                                    aria-label="Quantité pour Clean Code"
+                                    
+                                >
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Livre">
+                                <strong>Design Patterns</strong><br>
+                                <span class="muted">Erich Gamma</span>
+                            </td>
+                            <td data-label="Catégorie">Informatique</td>
+                            <td data-label="Prix unitaire" class="num">45 000 Ar</td>
+                            <td data-label="Disponibilité">
+                                
+                                    <span class="status-tag success">✓ Disponible</span>
+                                
+                            </td>
+                            <td data-label="Quantité">
+                                <input
+                                    type="number"
+                                    class="qty-input"
+                                    name="quantities[2]"
+                                    min="0"
+                                    max="4"
+                                    value="0"
+                                    data-unit-price="45000"
+                                    aria-label="Quantité pour Design Patterns"
+                                    
+                                >
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Livre">
+                                <strong>L’Homme qui savait lire les nuages</strong><br>
+                                <span class="muted">Michèle Rakotoson</span>
+                            </td>
+                            <td data-label="Catégorie">Littérature malgache</td>
+                            <td data-label="Prix unitaire" class="num">22 000 Ar</td>
+                            <td data-label="Disponibilité">
+                                
+                                    <span class="status-tag success">✓ Disponible</span>
+                                
+                            </td>
+                            <td data-label="Quantité">
+                                <input
+                                    type="number"
+                                    class="qty-input"
+                                    name="quantities[3]"
+                                    min="0"
+                                    max="5"
+                                    value="1"
+                                    data-unit-price="22000"
+                                    aria-label="Quantité pour L’Homme qui savait lire les nuages"
+                                    
+                                >
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Livre">
+                                <strong>Histoire de Madagascar</strong><br>
+                                <span class="muted">Pierre Vérin</span>
+                            </td>
+                            <td data-label="Catégorie">Histoire</td>
+                            <td data-label="Prix unitaire" class="num">28 000 Ar</td>
+                            <td data-label="Disponibilité">
+                                
+                                    <span class="status-tag success">✓ Disponible</span>
+                                
+                            </td>
+                            <td data-label="Quantité">
+                                <input
+                                    type="number"
+                                    class="qty-input"
+                                    name="quantities[4]"
+                                    min="0"
+                                    max="3"
+                                    value="0"
+                                    data-unit-price="28000"
+                                    aria-label="Quantité pour Histoire de Madagascar"
+                                    
+                                >
+                            </td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+
+        <div class="field">
+            <label for="notes">Notes (facultatif)</label>
+            <textarea id="notes" name="notes" maxlength="1000" placeholder="Précisions pour la préparation de la commande…"></textarea>
+            
+        </div>
+
+        <div class="order-summary-bar" aria-live="polite">
+            <div>
+                <span class="muted">Récapitulatif estimé :</span>
+                <strong class="num" data-order-count>0</strong> exemplaire(s) ·
+                Total : <strong class="num" data-order-total>0 Ar</strong>
+            </div>
+            <div class="actions-row" style="margin:0;">
+                <a class="btn btn-secondary" href="orders-index.html">Annuler</a>
+                <button type="submit" class="btn btn-primary">Envoyer la commande</button>
+            </div>
+        </div>
+    </form>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

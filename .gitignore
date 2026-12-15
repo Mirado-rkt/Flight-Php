@@ -5,3 +5,4 @@ composer.lock
 runway
 .idea/
 database/bibliotheque.db
+app/log/*.log

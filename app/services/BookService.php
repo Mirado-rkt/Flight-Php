@@ -24,7 +24,8 @@ class BookService
         int $page = 1,
         ?int $categoryId = null,
         string $sort = 'title',
-        string $dir = 'asc'
+        string $dir = 'asc',
+        ?int $stockMax = null
     ): array {
         $search = trim($search);
         $allowedSorts = ['title', 'author', 'category', 'price', 'stock'];
@@ -32,12 +33,12 @@ class BookService
         $dir = strtolower($dir) === 'desc' ? 'desc' : 'asc';
         $categoryId = ($categoryId !== null && $categoryId > 0) ? $categoryId : null;
 
-        $total = $this->books->countInCatalogue($search, $categoryId);
+        $total = $this->books->countInCatalogue($search, $categoryId, $stockMax);
         $totalPages = max(1, (int) ceil($total / $this->pageSize));
         $page = max(1, min($page, $totalPages));
 
         return [
-            'items' => $this->books->catalogue($search, $categoryId, $sort, $dir, $this->pageSize, ($page - 1) * $this->pageSize),
+            'items' => $this->books->catalogue($search, $categoryId, $sort, $dir, $this->pageSize, ($page - 1) * $this->pageSize, $stockMax),
             'search' => $search,
             'categoryId' => $categoryId,
             'sort' => $sort,
@@ -46,6 +47,7 @@ class BookService
             'pageSize' => $this->pageSize,
             'total' => $total,
             'totalPages' => $totalPages,
+            'stockMax' => $stockMax,
         ];
     }
 
@@ -81,6 +83,8 @@ class BookService
         $book = $this->books->findIncludingDeletedById($id);
         return $book !== null && $book['deleted_at'] !== null && $this->books->delete($id);
     }
+
+    public function restore(int $id): bool { return $this->books->restore($id); }
 
     private function save(array $input, ?int $id): array
     {

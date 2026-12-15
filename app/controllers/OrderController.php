@@ -7,12 +7,82 @@ use app\models\MemberModel;
 use app\models\OrderLineModel;
 use app\models\OrderModel;
 use app\services\CsrfService;
+use app\services\CartService;
 use app\services\Flash;
 use app\services\OrderService;
 use Flight;
 
 class OrderController
 {
+    private function cart(): CartService
+    {
+        return new CartService(new BookModel(Flight::db()));
+    }
+
+    public function showCart(): void
+    {
+        $items = $this->cart()->items((int) $_SESSION['user']['id']);
+        $total = array_sum(array_column($items, 'line_total'));
+        Flight::render('orders/cart', [
+            'items' => $items,
+            'total' => $total,
+            'success' => Flash::pull('success'),
+            'error' => Flash::pull('error'),
+            'csrf' => CsrfService::token(),
+        ]);
+    }
+
+    public function updateCart(): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403); Flight::render('errors/403'); return;
+        }
+        $error = $this->cart()->update((int) $_SESSION['user']['id'], is_array($_POST['quantities'] ?? null) ? $_POST['quantities'] : []);
+        Flash::set($error === null ? 'success' : 'error', $error ?? 'Le panier a été mis à jour.');
+        Flight::redirect('/panier');
+    }
+
+    public function removeCartItem(string $bookId): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403); Flight::render('errors/403'); return;
+        }
+        $this->cart()->remove((int) $_SESSION['user']['id'], (int) $bookId);
+        Flash::set('success', 'Le livre a été retiré du panier.');
+        Flight::redirect('/panier');
+    }
+
+    public function checkoutCart(): void
+    {
+        if (!CsrfService::isValid($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403); Flight::render('errors/403'); return;
+        }
+        $cart = $this->cart();
+        $items = $cart->items((int) $_SESSION['user']['id']);
+        $quantities = [];
+        foreach ($items as $item) {
+            if ($item['book'] === null) {
+                Flash::set('error', 'Un livre du panier n’est plus disponible. Retirez-le avant de valider la commande.');
+                Flight::redirect('/panier');
+                return;
+            }
+            $quantities[(int) $item['book']['id']] = $item['quantity'];
+        }
+        $result = $this->service()->create($_SESSION['user'], [
+            'ordered_at' => date('Y-m-d'),
+            'quantities' => $quantities,
+            'notes' => is_string($_POST['notes'] ?? null) ? $_POST['notes'] : '',
+        ]);
+        if ($result['errors'] !== []) {
+            Flash::set('error', reset($result['errors']));
+            Flight::redirect('/panier');
+            return;
+        }
+        $cart->clear((int) $_SESSION['user']['id']);
+        Flash::set('success', 'La commande #' . $result['id'] . ' a été envoyée.');
+        Flight::redirect('/commandes/' . $result['id']);
+    }
+
     private function service(): OrderService
     {
         $db = Flight::db();
@@ -223,24 +293,11 @@ class OrderController
         }
 
         $id = (int) $bookId;
-        $quantity = max(1, (int) ($_POST['quantity'] ?? 1));
-        $result = $this->service()->addBookToUserDraftOrder($_SESSION['user'], $id, $quantity);
-
-        if ($result['status'] === 403) {
-            Flight::response()->status(403);
-            Flight::render('errors/403');
-            return;
-        }
-        if ($result['status'] === 404) {
-            Flight::response()->status(404);
-            Flight::render('errors/404', ['message' => $result['error']]);
-            return;
-        }
-
-        Flash::set(
-            $result['error'] === null ? 'success' : 'error',
-            $result['error'] ?? ('Livre ajouté à la commande #' . $result['order_id'] . '.')
-        );
-        Flight::redirect('/commandes/' . $result['order_id']);
+        $quantity = filter_var($_POST['quantity'] ?? 1, FILTER_VALIDATE_INT);
+        $error = $quantity === false
+            ? 'Saisissez une quantité entière valide.'
+            : $this->cart()->add((int) $_SESSION['user']['id'], $id, (int) $quantity);
+        Flash::set($error === null ? 'success' : 'error', $error ?? 'Livre ajouté au panier.');
+        Flight::redirect('/panier');
     }
 }

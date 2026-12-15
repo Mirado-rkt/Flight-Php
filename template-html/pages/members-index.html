@@ -1,0 +1,221 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clients — Librairie Ny Boky</title>
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+<body>
+
+<header class="app-header">
+    <nav class="app-nav-wrap" aria-label="Navigation principale">
+        <a class="brand-lockup" href="books-index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7.5C5 6.12 6.12 5 7.5 5H15v20H7.5A2.5 2.5 0 0 0 5 27.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M27 7.5C27 6.12 25.88 5 24.5 5H17v20h7.5a2.5 2.5 0 0 1 2.5 2.5V7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M20 5v8l2-1.5L24 13V5" fill="#0B6E75"/>
+            </svg>
+            <span>Librairie Ny Boky</span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav-collapse">
+            <span aria-hidden="true">☰</span> Menu
+        </button>
+        <div id="main-nav-collapse" class="app-nav-collapse" data-nav-collapse>
+            <div class="app-nav-links">
+                
+                    <a href="dashboard.html">Tableau de bord</a>
+                    <a href="books-index.html">Livres</a>
+                    <a href="categories-index.html">Catégories</a>
+                    <a href="orders-index.html">Commandes</a>
+                    
+                    
+                        <a href="members-index.html" aria-current="page" class="nav-active">Clients</a>
+                        <a href="books-create.html">+ Livre</a>
+                        <a href="categories-create.html">+ Catégorie</a>
+                        <a href="members-create.html">+ Client</a>
+                    
+                    
+                        <a href="users-index.html">Utilisateurs</a>
+                        <a href="trash.html">Corbeille</a>
+                    
+                    <a href="profile.html">Mon profil</a>
+                
+                <a href="../charte-graphique.html">Charte</a>
+            </div>
+            
+                <div class="app-nav-user">
+                    <span>Tovo Admin (administrateur)</span>
+                    <form class="app-nav-logout" method="get" action="#" onsubmit="return false;">
+                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                        <button type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            
+        </div>
+    </nav>
+</header>
+
+<main class="page-main">
+    <div class="page-header">
+        <div>
+            <h1>Clients</h1>
+            <p class="page-subtitle">Liste des clients enregistrés.</p>
+        </div>
+        <a class="btn btn-primary" href="members-create.html">+ Créer un client</a>
+    </div>
+
+    
+
+
+    <div class="toolbar">
+        <form id="members-filter-form" class="filter-form" method="get" action="members-index.html" role="search">
+            <input type="hidden" name="sort" value="last_name">
+            <input type="hidden" name="dir" value="asc">
+            <label for="q">Rechercher</label>
+            <input id="q" name="q" type="search" value="" placeholder="Nom, e-mail ou téléphone">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="">Tous</option>
+                <option value="1">Actif</option>
+                <option value="0">Inactif</option>
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Chercher</button>
+            
+        </form>
+        <span class="muted"><strong class="num">3</strong> client(s)</span>
+    </div>
+
+    
+        <div class="table-wrap">
+            <table class="data-table table-responsive">
+                <thead>
+                    <tr>
+                        
+                        
+                            <th scope="col"><a href="members-index.html">Nom ↑</a></th>
+                        
+                            <th scope="col"><a href="members-index.html">E-mail</a></th>
+                        
+                        <th scope="col">Téléphone</th>
+                        
+                        
+                            <th scope="col"><a href="members-index.html">Inscription</a></th>
+                        
+                            <th scope="col"><a href="members-index.html">Statut</a></th>
+                        
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                        <tr>
+                            <td data-label="Nom"><a href="members-show.html"><strong>Aina Rakoto</strong></a></td>
+                            <td data-label="E-mail">aina.utilisateur@bibliotheque.test</td>
+                            <td data-label="Téléphone" class="num">+261 34 11 223 34</td>
+                            <td data-label="Inscription" class="num">05/10/2026</td>
+                            <td data-label="Statut">
+                                
+                                    <span class="status-tag success">✓ Actif</span>
+                                
+                            </td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="members-edit.html">Modifier</a>
+                                    <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Archiver ce client ? Son historique de commandes sera conservé.')">
+                                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Nom"><a href="members-show.html"><strong>Rivo Andria</strong></a></td>
+                            <td data-label="E-mail">rivo.andria@bibliotheque.test</td>
+                            <td data-label="Téléphone" class="num">+261 32 55 441 12</td>
+                            <td data-label="Inscription" class="num">12/11/2026</td>
+                            <td data-label="Statut">
+                                
+                                    <span class="status-tag success">✓ Actif</span>
+                                
+                            </td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="members-edit.html">Modifier</a>
+                                    <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Archiver ce client ? Son historique de commandes sera conservé.')">
+                                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td data-label="Nom"><a href="members-show.html"><strong>Hanta Rasoanaivo</strong></a></td>
+                            <td data-label="E-mail">hanta.r@bibliotheque.test</td>
+                            <td data-label="Téléphone" class="num">+261 33 77 889 00</td>
+                            <td data-label="Inscription" class="num">28/11/2026</td>
+                            <td data-label="Statut">
+                                
+                                    <span class="status-tag danger">✕ Inactif</span>
+                                
+                            </td>
+                            <td data-label="Actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-secondary btn-sm" href="members-edit.html">Modifier</a>
+                                    <form method="get" action="#" onsubmit="return false;" onsubmit="return confirm('Archiver ce client ? Son historique de commandes sera conservé.')">
+                                        <input type="hidden" name="_csrf" value="demo-csrf-token">
+                                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    
+
+    <nav class="pagination" aria-label="Pagination des clients">
+        <span class="muted">Page <strong class="num">1</strong> sur <strong class="num">1</strong></span>
+        <div class="pagination-links">
+            
+            
+        </div>
+    </nav>
+</main>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <span>Librairie Ny Boky — Gestion des ouvrages, clients et commandes</span>
+        <div class="actions-row" style="margin:0;">
+            <a href="../charte-graphique.html">Charte graphique</a>
+            <span aria-hidden="true">·</span>
+            <a href="../index.html">Template HTML (.zip)</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var form = document.getElementById('members-filter-form');
+    var input = document.getElementById('q');
+    var status = document.getElementById('status');
+    var timer = null;
+    if (!form) return;
+    if (input) {
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () { form.submit(); }, 350);
+        });
+    }
+    if (status) {
+        status.addEventListener('change', function () { form.submit(); });
+    }
+})();
+</script>
+<script src="../js/nav.js" defer></script>
+<script src="../js/form-guard.js" defer></script>
+</body>
+</html>

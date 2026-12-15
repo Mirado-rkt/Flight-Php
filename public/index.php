@@ -161,6 +161,10 @@ Flight::group('/api', function() {
 });
 
 Flight::map('notFound', function () {
+	if (strpos(Flight::request()->url, '/api/') === 0) {
+		\app\api\Reponse::erreur('Route introuvable', 404);
+		return;
+	}
 	Flight::response()->status(404);
 	Flight::render('errors/404', ['message' => 'La page demandée est introuvable.']);
 });
@@ -177,6 +181,7 @@ Flight::map('error', function (\Throwable $exception) {
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 require __DIR__ . '/../app/routes/web.php';
+require __DIR__ . '/../app/api/routes.php';
 Flight::start();
 /*
  .----..---.  .--.  .----.  .---.     .---. .-. .-.  .--.  .---.    .----. .-. .-..----. .----..-.  .-.
